@@ -1,0 +1,26 @@
+body {
+  background-color: #FAF8F5;
+  color: #1E1B18;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.dropzone-active {
+  border-color: #FF6B4A !important;
+  background-color: #FFF3EE !important;
+  transform: scale(1.01);
+}
+
+.tool-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.tool-card:hover {
+  transform: translateY(-3px);
+  border-color: #FF6B4A;
+  box-shadow: 0 12px 24px -8px rgba(255, 107, 74, 0.16);
+}
+
+.pdf-card-dragging {
+  opacity: 0.5;
+  border-color: #FF6B4A !important;
+}

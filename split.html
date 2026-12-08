@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Split PDF — FreePDF</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF8F5',
+            coral: {
+              DEFAULT: '#FF6B4A',
+              dark: '#E85636',
+              light: '#FFF1ED'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-cream text-stone-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-cream/90 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-coral text-white flex items-center justify-center">
+          <i data-lucide="file-stack" class="w-5 h-5"></i>
+        </div>
+        <span class="font-bold text-xl tracking-tight text-stone-900">Free<span class="text-coral">PDF</span></span>
+      </a>
+      <a href="index.html" class="text-sm font-medium text-stone-600 hover:text-coral flex items-center gap-1.5">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        All Tools
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10">
+    <div class="text-center mb-8">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900">Split PDF File</h1>
+      <p class="text-stone-600 mt-2">Split a PDF by custom page ranges or extract individual pages 100% locally in your browser.</p>
+    </div>
+
+    <!-- Status Alert -->
+    <div id="statusAlert" class="hidden mb-6 p-4 rounded-2xl text-sm font-medium"></div>
+
+    <!-- Dropzone -->
+    <div id="dropzone" class="bg-white border-2 border-dashed border-stone-300 rounded-3xl p-10 text-center cursor-pointer transition hover:border-coral">
+      <input id="fileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+      <div class="w-14 h-14 rounded-2xl bg-coral-light text-coral flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="scissors" class="w-7 h-7"></i>
+      </div>
+      <h2 class="text-lg font-bold text-stone-900">Drop your PDF file here</h2>
+      <p class="text-sm text-stone-500 mt-1 mb-5">or click to select a PDF from your device</p>
+      <button type="button" onclick="document.getElementById('fileInput').click()" class="px-5 py-2.5 rounded-xl bg-coral text-white text-sm font-semibold hover:bg-coral-dark transition shadow-sm">
+        Select PDF File
+      </button>
+    </div>
+
+    <!-- Workspace Section -->
+    <div id="workspaceSection" class="hidden mt-6 space-y-6">
+      <!-- File Summary Bar -->
+      <div class="bg-white p-4 rounded-2xl border border-stone-200 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-coral-light text-coral flex items-center justify-center shrink-0">
+            <i data-lucide="file-text" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p id="fileNameLabel" class="font-bold text-stone-900 text-sm sm:text-base truncate max-w-xs sm:max-w-md">document.pdf</p>
+            <p id="fileMetaLabel" class="text-xs text-stone-500">0 pages • 0 KB</p>
+          </div>
+        </div>
+        <button id="changeFileBtn" type="button" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          Change PDF
+        </button>
+      </div>
+
+      <!-- Split Mode Tabs & Controls -->
+      <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm">
+        <div class="flex flex-wrap gap-2 border-b border-stone-200 pb-4 mb-5">
+          <button id="tabRanges" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-coral text-white transition">
+            Split by Page Ranges
+          </button>
+          <button id="tabVisual" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+            Select Pages Visually
+          </button>
+        </div>
+
+        <!-- Mode 1: Custom Ranges -->
+        <div id="panelRanges" class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+            <div class="flex-1">
+              <label for="rangeInput" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
+                Page Ranges (comma-separated — each range becomes a separate PDF)
+              </label>
+              <input
+                id="rangeInput"
+                type="text"
+                placeholder="e.g. 1-3, 4-6, 7"
+                class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-coral"
+              />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="presetAllPagesBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 transition">
+                Every Page Separately
+              </button>
+              <button id="presetHalfBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 transition">
+                Split in Half
+              </button>
+            </div>
+          </div>
+          <p id="rangePreviewSummary" class="text-xs text-stone-500">Enter page ranges above to preview split parts.</p>
+        </div>
+
+        <!-- Mode 2: Visual Selection -->
+        <div id="panelVisual" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm text-stone-600">
+              Click pages below to select them. <span id="selectedCountLabel" class="font-bold text-coral">0 pages</span> selected.
+            </p>
+            <div class="flex items-center gap-2">
+              <button id="selectAllBtn" type="button" class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700">
+                Select All
+              </button>
+              <button id="deselectAllBtn" type="button" class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700">
+                Clear Selection
+              </button>
+            </div>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-stone-600 cursor-pointer pt-1">
+            <input id="visualSeparateCheckbox" type="checkbox" checked class="rounded text-coral focus:ring-coral" />
+            Save each selected page as its own separate PDF file (unchecked = combine selected into 1 PDF)
+          </label>
+        </div>
+
+        <!-- Output Prefix & Split Button -->
+        <div class="mt-6 pt-5 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="w-full sm:w-auto">
+            <label for="outputPrefix" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1">Output File Prefix</label>
+            <input id="outputPrefix" type="text" value="freepdf-split" class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-coral" />
+          </div>
+
+          <button id="splitBtn" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-coral hover:bg-coral-dark text-white font-bold text-base transition shadow-md shadow-coral/20 flex items-center justify-center gap-2 disabled:opacity-50">
+            <i data-lucide="scissors" class="w-5 h-5"></i>
+            <span>Split PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Generated Split Files Output Panel -->
+      <div id="resultsPanel" class="hidden bg-white p-6 rounded-3xl border border-emerald-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="font-bold text-stone-900 text-lg">Split Complete!</h3>
+            <p class="text-xs text-stone-500">Download individual PDFs below or grab everything as a single ZIP archive.</p>
+          </div>
+          <button id="downloadZipBtn" type="button" class="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition flex items-center gap-1.5">
+            <i data-lucide="archive" class="w-4 h-4"></i>
+            Download All (.ZIP)
+          </button>
+        </div>
+        <div id="resultsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Page Thumbnails Preview Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-stone-800 text-sm uppercase tracking-wider">Page Preview</h3>
+          <span id="renderProgress" class="text-xs text-stone-500"></span>
+        </div>
+        <div id="pagesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"></div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/tools/split.js"></script>
+</body>
+</html>

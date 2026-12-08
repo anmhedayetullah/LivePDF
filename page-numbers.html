@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Page Number — FreePDF</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF8F5',
+            coral: {
+              DEFAULT: '#FF6B4A',
+              dark: '#E85636',
+              light: '#FFF1ED'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-cream text-stone-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-cream/90 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-coral text-white flex items-center justify-center">
+          <i data-lucide="file-stack" class="w-5 h-5"></i>
+        </div>
+        <span class="font-bold text-xl tracking-tight text-stone-900">Free<span class="text-coral">PDF</span></span>
+      </a>
+      <a href="index.html" class="text-sm font-medium text-stone-600 hover:text-coral flex items-center gap-1.5">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        All Tools
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+    <div class="text-center mb-6">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900">Add Page Numbers to PDF</h1>
+      <p class="text-stone-600 mt-1.5 text-sm sm:text-base">Insert customizable page numbers in headers or footers with live page preview.</p>
+    </div>
+
+    <!-- Status Alert -->
+    <div id="statusAlert" class="hidden mb-6 p-4 rounded-2xl text-sm font-medium"></div>
+
+    <!-- Dropzone -->
+    <div id="dropzone" class="max-w-3xl mx-auto bg-white border-2 border-dashed border-stone-300 rounded-3xl p-10 text-center cursor-pointer transition hover:border-coral">
+      <input id="fileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+      <div class="w-14 h-14 rounded-2xl bg-coral-light text-coral flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="hash" class="w-7 h-7"></i>
+      </div>
+      <h2 class="text-lg font-bold text-stone-900">Drop your PDF file here</h2>
+      <p class="text-sm text-stone-500 mt-1 mb-5">or click to choose a PDF from your device</p>
+      <button type="button" onclick="document.getElementById('fileInput').click()" class="px-5 py-2.5 rounded-xl bg-coral text-white text-sm font-semibold hover:bg-coral-dark transition shadow-sm">
+        Select PDF File
+      </button>
+    </div>
+
+    <!-- Workspace Section -->
+    <div id="workspaceSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Live Page Preview (7 cols) -->
+      <div class="lg:col-span-7 space-y-3">
+        <!-- Page Navigation Bar -->
+        <div class="bg-white rounded-2xl border border-stone-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-2">
+            <button id="prevPageBtn" type="button" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 disabled:opacity-40 text-xs font-bold text-stone-700 flex items-center gap-1">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i> Prev
+            </button>
+            <span id="pageIndicator" class="text-xs sm:text-sm font-bold text-stone-800 px-2">Page 1 of 1</span>
+            <button id="nextPageBtn" type="button" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 disabled:opacity-40 text-xs font-bold text-stone-700 flex items-center gap-1">
+              Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <span id="previewStatusBadge" class="text-xs font-semibold text-coral bg-coral-light px-3 py-1 rounded-full">
+            Preview: 1
+          </span>
+
+          <button id="changeFileBtn" type="button" class="text-xs font-semibold text-stone-500 hover:text-coral transition">
+            Change PDF
+          </button>
+        </div>
+
+        <!-- Preview Stage -->
+        <div class="bg-stone-200/70 rounded-3xl border border-stone-300/80 p-4 sm:p-8 overflow-auto flex justify-center items-center min-h-[520px]">
+          <div class="relative shadow-xl bg-white select-none">
+            <canvas id="pdfCanvas" class="block"></canvas>
+            <canvas id="previewOverlayCanvas" class="absolute inset-0 pointer-events-none"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Page Number Settings Sidebar (5 cols) -->
+      <div class="lg:col-span-5 bg-white rounded-3xl border border-stone-200 p-6 shadow-sm space-y-5">
+        <div>
+          <h2 class="font-bold text-stone-900 text-lg">Numbering Settings</h2>
+          <p class="text-xs text-stone-500 mt-0.5">Customize position, format, range, and typography.</p>
+        </div>
+
+        <!-- Position Selector (6 Grid Boxes) -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Position on Page</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-pos="top-left" class="pos-btn py-2 px-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:border-coral transition">
+              Top Left
+            </button>
+            <button type="button" data-pos="top-center" class="pos-btn py-2 px-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:border-coral transition">
+              Top Center
+            </button>
+            <button type="button" data-pos="top-right" class="pos-btn py-2 px-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:border-coral transition">
+              Top Right
+            </button>
+            <button type="button" data-pos="bottom-left" class="pos-btn py-2 px-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:border-coral transition">
+              Bottom Left
+            </button>
+            <button type="button" data-pos="bottom-center" class="pos-btn py-2 px-2 rounded-xl border-2 border-coral bg-coral-light text-coral text-xs font-bold transition">
+              Bottom Center
+            </button>
+            <button type="button" data-pos="bottom-right" class="pos-btn py-2 px-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:border-coral transition">
+              Bottom Right
+            </button>
+          </div>
+        </div>
+
+        <!-- Number Format -->
+        <div>
+          <label for="formatSelect" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">Number Format</label>
+          <select id="formatSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold bg-white focus:outline-none focus:border-coral">
+            <option value="n">1, 2, 3...</option>
+            <option value="page-n">Page 1, Page 2...</option>
+            <option value="page-n-of-total" selected>Page 1 of N</option>
+            <option value="n-slash-total">1 / N</option>
+            <option value="dash-n-dash">- 1 -</option>
+          </select>
+        </div>
+
+        <!-- Page Range & Starting Number -->
+        <div class="pt-2 border-t border-stone-100">
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Page Range & Counter</label>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="startFromPageInput" class="block text-[11px] font-semibold text-stone-500 mb-1">From Page</label>
+              <input id="startFromPageInput" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-semibold focus:outline-none focus:border-coral" />
+            </div>
+            <div>
+              <label for="endAtPageInput" class="block text-[11px] font-semibold text-stone-500 mb-1">To Page</label>
+              <input id="endAtPageInput" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-semibold focus:outline-none focus:border-coral" />
+            </div>
+            <div>
+              <label for="startNumberInput" class="block text-[11px] font-semibold text-stone-500 mb-1">Start # At</label>
+              <input id="startNumberInput" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-semibold focus:outline-none focus:border-coral" />
+            </div>
+          </div>
+          <p class="text-[11px] text-stone-400 mt-1.5">Tip: Set <strong>From Page = 2</strong> and <strong>Start # At = 1</strong> to skip a cover page.</p>
+        </div>
+
+        <!-- Typography, Margin & Colors -->
+        <div class="pt-2 border-t border-stone-100 space-y-3">
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-400">Typography & Style</label>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="fontFamilySelect" class="block text-[11px] font-semibold text-stone-500 mb-1">Font</label>
+              <select id="fontFamilySelect" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-semibold bg-white focus:outline-none focus:border-coral">
+                <option value="Helvetica" selected>Helvetica</option>
+                <option value="HelveticaBold">Helvetica Bold</option>
+                <option value="TimesRoman">Times Roman</option>
+                <option value="TimesRomanBold">Times Bold</option>
+                <option value="Courier">Courier</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="fontSizeInput" class="block text-[11px] font-semibold text-stone-500 mb-1">Size (pt)</label>
+              <input id="fontSizeInput" type="number" min="8" max="36" value="12" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-semibold focus:outline-none focus:border-coral" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 items-end">
+            <div>
+              <label for="marginSelect" class="block text-[11px] font-semibold text-stone-500 mb-1">Edge Margin</label>
+              <select id="marginSelect" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-semibold bg-white focus:outline-none focus:border-coral">
+                <option value="22">Small (22 pt)</option>
+                <option value="36" selected>Medium (36 pt)</option>
+                <option value="54">Large (54 pt)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Text Color</label>
+              <div class="flex items-center gap-2">
+                <input id="fontColorInput" type="color" value="#1c1917" class="w-9 h-9 rounded-lg border border-stone-300 cursor-pointer p-0.5 bg-white" />
+                <button type="button" data-color="#1c1917" class="w-6 h-6 rounded-full bg-stone-900 border border-stone-300" title="Charcoal"></button>
+                <button type="button" data-color="#57534e" class="w-6 h-6 rounded-full bg-stone-600 border border-stone-300" title="Muted Gray"></button>
+                <button type="button" data-color="#ff6b4a" class="w-6 h-6 rounded-full bg-coral border border-stone-300" title="Coral"></button>
+                <button type="button" data-color="#1e3a8a" class="w-6 h-6 rounded-full bg-blue-900 border border-stone-300" title="Navy"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Background Fill (Default: No Fill, Editable) -->
+          <div class="pt-1">
+            <label class="block text-[11px] font-semibold text-stone-500 mb-1.5">Background Fill</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="bgNoFillBtn" type="button" class="px-3 py-1.5 rounded-xl border-2 border-coral bg-coral-light text-coral text-xs font-bold transition">
+                No Fill
+              </button>
+              <button id="bgColorFillBtn" type="button" class="px-3 py-1.5 rounded-xl border border-stone-200 text-stone-700 text-xs font-semibold hover:border-coral transition">
+                Color Fill
+              </button>
+
+              <div id="bgColorControls" class="hidden flex items-center gap-1.5 ml-1">
+                <input id="bgColorInput" type="color" value="#fff1ed" class="w-8 h-8 rounded-lg border border-stone-300 cursor-pointer p-0.5 bg-white" title="Pick background fill color" />
+                <button type="button" data-bg-color="#ffffff" class="w-5 h-5 rounded-full bg-white border border-stone-300" title="White"></button>
+                <button type="button" data-bg-color="#fff1ed" class="w-5 h-5 rounded-full bg-coral-light border border-stone-300" title="Soft Coral"></button>
+                <button type="button" data-bg-color="#fef08a" class="w-5 h-5 rounded-full bg-yellow-200 border border-stone-300" title="Soft Yellow"></button>
+                <button type="button" data-bg-color="#f5f5f4" class="w-5 h-5 rounded-full bg-stone-100 border border-stone-300" title="Light Gray"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Filename -->
+        <div class="pt-2 border-t border-stone-100">
+          <label for="outputFilename" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">Output Filename</label>
+          <div class="flex items-center">
+            <input id="outputFilename" type="text" value="freepdf-numbered" class="w-full px-3.5 py-2 rounded-l-xl border border-stone-300 text-sm focus:outline-none focus:border-coral" />
+            <span class="px-3 py-2 bg-stone-100 border border-l-0 border-stone-300 rounded-r-xl text-sm text-stone-500">.pdf</span>
+          </div>
+        </div>
+
+        <!-- Apply & Download Button -->
+        <button id="applyNumbersBtn" type="button" class="w-full py-3.5 rounded-2xl bg-coral hover:bg-coral-dark text-white font-bold text-base transition shadow-md shadow-coral/20 flex items-center justify-center gap-2 disabled:opacity-50">
+          <i data-lucide="hash" class="w-5 h-5"></i>
+          <span>Add Page Numbers & Download</span>
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <script type="module" src="js/tools/page-numbers.js"></script>
+</body>
+</html>

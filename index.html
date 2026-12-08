@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreePDF — Free, Private All-in-One PDF Toolkit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF8F5',
+            sand: '#F3EFEA',
+            coral: {
+              DEFAULT: '#FF6B4A',
+              dark: '#E85636',
+              light: '#FFF1ED'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-cream text-stone-800 antialiased selection:bg-coral selection:text-white">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-coral text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="file-stack" class="w-5 h-5"></i>
+        </div>
+        <span class="font-bold text-xl tracking-tight text-stone-900">Free<span class="text-coral">PDF</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-stone-600">
+        <a href="#tools" class="hover:text-coral transition">All Tools</a>
+        <a href="#privacy" class="hover:text-coral transition">Privacy First</a>
+        <a href="merge.html" class="px-4 py-2 rounded-xl bg-coral text-white font-semibold hover:bg-coral-dark transition shadow-sm">
+          Merge PDF
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="pt-14 pb-12 px-4 sm:px-6 lg:px-8 text-center max-w-4xl mx-auto">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-coral-light text-coral text-xs font-semibold mb-6 border border-coral/20">
+      <i data-lucide="shield-check" class="w-4 h-4"></i>
+      100% Client-Side • No Server Uploads • Free Forever
+    </div>
+    <h1 class="text-4xl sm:text-5xl font-extrabold text-stone-900 tracking-tight leading-tight">
+      Every PDF tool you need, right inside your <span class="text-coral">browser.</span>
+    </h1>
+    <p class="mt-4 text-lg text-stone-600 max-w-2xl mx-auto">
+      Merge, split, compress, convert, sign, and edit PDFs instantly with FreePDF. Zero sign-up, zero watermarks, and complete privacy.
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="merge.html" class="px-6 py-3.5 rounded-2xl bg-coral text-white font-semibold hover:bg-coral-dark transition shadow-md shadow-coral/20 flex items-center gap-2">
+        <i data-lucide="layers" class="w-5 h-5"></i>
+        Try Merge PDF Now
+      </a>
+      <a href="#tools" class="px-6 py-3.5 rounded-2xl bg-white text-stone-800 font-semibold border border-stone-200 hover:border-coral transition">
+        Explore All Tools
+      </a>
+    </div>
+  </section>
+
+  <!-- PDF Tools Grid -->
+  <main id="tools" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div>
+        <h2 class="text-2xl font-bold text-stone-900">All PDF Tools</h2>
+        <p class="text-sm text-stone-500 mt-1">Select a tool below to start processing immediately.</p>
+      </div>
+      <div class="relative w-full sm:w-72">
+        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input
+          id="toolSearch"
+          type="text"
+          placeholder="Filter tools (e.g. Delete, Rotate, Word)..."
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-coral"
+        />
+      </div>
+    </div>
+
+    <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+  </main>
+
+  <!-- Privacy Section -->
+  <section id="privacy" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="bg-white rounded-3xl border border-stone-200/80 p-8 sm:p-10 grid md:grid-cols-3 gap-8 shadow-sm">
+      <div class="flex gap-4">
+        <div class="w-11 h-11 rounded-2xl bg-coral-light text-coral flex items-center justify-center shrink-0">
+          <i data-lucide="cpu" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-stone-900">Local Browser Engine</h3>
+          <p class="text-sm text-stone-600 mt-1">All PDF manipulation runs directly in your browser's memory using WebAssembly and JavaScript.</p>
+        </div>
+      </div>
+      <div class="flex gap-4">
+        <div class="w-11 h-11 rounded-2xl bg-coral-light text-coral flex items-center justify-center shrink-0">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-stone-900">Zero Server Storage</h3>
+          <p class="text-sm text-stone-600 mt-1">Sensitive contracts, IDs, and invoices are never uploaded to any external cloud server.</p>
+        </div>
+      </div>
+      <div class="flex gap-4">
+        <div class="w-11 h-11 rounded-2xl bg-coral-light text-coral flex items-center justify-center shrink-0">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-stone-900">No Limits or Sign-ups</h3>
+          <p class="text-sm text-stone-600 mt-1">Use every tool freely with no daily task caps, paywalls, or account creation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-stone-200/80 py-8 text-center text-sm text-stone-500">
+    <p>FreePDF — Built for speed, simplicity, and 100% browser privacy.</p>
+  </footer>
+
+  <script>
+    const TOOLS = [
+      { name: 'Merge PDF', desc: 'Combine multiple PDF files into one ordered document.', icon: 'layers', href: 'merge.html', ready: true },
+      { name: 'Split PDF', desc: 'Separate a PDF or extract specific pages into new files.', icon: 'scissors', href: 'split.html', ready: true },
+      { name: 'Compress PDF', desc: 'Reduce PDF file size while preserving readability.', icon: 'minimize-2', href: 'compress.html', ready: true },
+      { name: 'Edit PDF', desc: 'Add text, shapes, drawings, and images to your PDF.', icon: 'edit-3', href: 'edit.html', ready: true },
+      { name: 'Organize PDF (Rotate & Delete)', desc: 'Reorder, rotate, duplicate, or delete PDF pages inside one visual workspace.', icon: 'layout-grid', href: 'organize.html', ready: true },
+      { name: 'Crop PDF', desc: 'Trim margins and adjust visible page areas.', icon: 'crop', href: 'crop.html', ready: true },
+      { name: 'Add Page Number', desc: 'Insert customizable page numbers in headers or footers.', icon: 'hash', href: 'page-numbers.html', ready: true },
+      { name: 'Add Watermark', desc: 'Stamp text or image watermarks over PDF pages.', icon: 'stamp', href: 'watermark.html', ready: true },
+      { name: 'Protect PDF', desc: 'Encrypt your PDF with a secure password.', icon: 'shield', href: 'protect.html', ready: true },
+      { name: 'Sign PDF', desc: 'Draw, type, or upload your electronic signature.', icon: 'pen-tool', href: '#', ready: false },
+      { name: 'PDF to Word', desc: 'Convert PDF content into an editable DOCX document.', icon: 'file-text', href: '#', ready: false },
+      { name: 'Word to PDF', desc: 'Turn DOCX files into clean, formatted PDFs.', icon: 'file-check', href: '#', ready: false },
+      { name: 'PDF to Image', desc: 'Export PDF pages as high-resolution PNG or JPGs.', icon: 'image', href: '#', ready: false },
+      { name: 'Image to PDF', desc: 'Convert JPG, PNG, and WebP images into a PDF.', icon: 'images', href: '#', ready: false },
+      { name: 'PDF to Text', desc: 'Extract plain text or run OCR on scanned PDFs.', icon: 'align-left', href: '#', ready: false },
+      { name: 'Create PDF', desc: 'Write and format a new PDF document from scratch.', icon: 'file-plus', href: '#', ready: false },
+      { name: 'PDF Translator', desc: 'Extract and translate PDF text across languages.', icon: 'languages', href: '#', ready: false }
+    ];
+
+    const grid = document.getElementById('toolsGrid');
+    const searchInput = document.getElementById('toolSearch');
+
+    function renderTools(filter = '') {
+      const q = filter.toLowerCase().trim();
+      const filtered = TOOLS.filter(
+        (t) => t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q)
+      );
+
+      grid.innerHTML = filtered.map((tool) => `
+        <a href="${tool.href}"
+           ${!tool.ready ? `onclick="event.preventDefault(); alert('${tool.name} is next in our build queue!');"` : ''}
+           class="tool-card group bg-white rounded-2xl p-6 border border-stone-200/90 flex flex-col justify-between relative">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-coral-light text-coral flex items-center justify-center group-hover:bg-coral group-hover:text-white transition">
+                <i data-lucide="${tool.icon}" class="w-5 h-5"></i>
+              </div>
+              ${
+                tool.ready
+                  ? '<span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Ready</span>'
+                  : '<span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-500">Soon</span>'
+              }
+            </div>
+            <h3 class="font-bold text-stone-900 text-lg group-hover:text-coral transition">${tool.name}</h3>
+            <p class="text-sm text-stone-500 mt-1.5 leading-relaxed">${tool.desc}</p>
+          </div>
+        </a>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    searchInput.addEventListener('input', (e) => renderTools(e.target.value));
+    renderTools();
+  </script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit PDF — FreePDF</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF8F5',
+            coral: {
+              DEFAULT: '#FF6B4A',
+              dark: '#E85636',
+              light: '#FFF1ED'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- 8 Distinct Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Fira+Code:wght@400;600&family=Inter:wght@400;600;700&family=Merriweather:wght@400;700&family=Oswald:wght@500;700&family=Playfair+Display:wght@500;700&family=Poppins:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Modern circular color swatch styling (removes 90s browser border) */
+    input[type="color"].modern-swatch {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+    }
+    input[type="color"].modern-swatch::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"].modern-swatch::-webkit-color-swatch {
+      border: 2px solid rgba(0, 0, 0, 0.12);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-cream text-stone-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-cream/90 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-coral text-white flex items-center justify-center">
+          <i data-lucide="file-stack" class="w-5 h-5"></i>
+        </div>
+        <span class="font-bold text-xl tracking-tight text-stone-900">Free<span class="text-coral">PDF</span></span>
+      </a>
+      <a href="index.html" class="text-sm font-medium text-stone-600 hover:text-coral flex items-center gap-1.5">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        All Tools
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+    <div class="text-center mb-6">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900">Edit PDF Document</h1>
+      <p class="text-stone-600 mt-1.5 text-sm sm:text-base">Add movable text, 8 fonts, shapes, freehand drawings, eraser & images locally in your browser.</p>
+    </div>
+
+    <!-- Status Alert -->
+    <div id="statusAlert" class="hidden mb-6 p-4 rounded-2xl text-sm font-medium"></div>
+
+    <!-- Dropzone -->
+    <div id="dropzone" class="max-w-3xl mx-auto bg-white border-2 border-dashed border-stone-300 rounded-3xl p-10 text-center cursor-pointer transition hover:border-coral">
+      <input id="fileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+      <div class="w-14 h-14 rounded-2xl bg-coral-light text-coral flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="edit-3" class="w-7 h-7"></i>
+      </div>
+      <h2 class="text-lg font-bold text-stone-900">Drop your PDF file here to edit</h2>
+      <p class="text-sm text-stone-500 mt-1 mb-5">or click to choose a PDF from your device</p>
+      <button type="button" onclick="document.getElementById('fileInput').click()" class="px-5 py-2.5 rounded-xl bg-coral text-white text-sm font-semibold hover:bg-coral-dark transition shadow-sm">
+        Select PDF File
+      </button>
+    </div>
+
+    <!-- Editor Workspace -->
+    <div id="workspaceSection" class="hidden space-y-3.5">
+
+      <!-- Top Main Toolbar -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <!-- Tool Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-tool="select" type="button" class="tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 bg-coral text-white transition">
+            <i data-lucide="mouse-pointer-2" class="w-4 h-4"></i>
+            Select / Move
+          </button>
+
+          <button data-tool="text" type="button" class="tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+            <i data-lucide="type" class="w-4 h-4"></i>
+            Add Text
+          </button>
+
+          <button data-tool="draw" type="button" class="tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+            <i data-lucide="pen-tool" class="w-4 h-4"></i>
+            Draw
+          </button>
+
+          <button data-tool="eraser" type="button" class="tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+            <i data-lucide="eraser" class="w-4 h-4"></i>
+            Eraser
+          </button>
+
+          <!-- Shape Selector -->
+          <div class="flex items-center bg-stone-100 rounded-xl p-1 gap-1">
+            <button data-tool="shape" type="button" id="shapeToolBtn" class="tool-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-stone-700 hover:bg-stone-200 transition">
+              <i data-lucide="shapes" class="w-4 h-4"></i>
+              Shape:
+            </button>
+            <select id="shapeTypeSelect" class="bg-white border border-stone-200 rounded-lg px-2 py-1 text-xs font-semibold text-stone-800 focus:outline-none focus:border-coral">
+              <option value="rect">Rectangle</option>
+              <option value="circle">Circle</option>
+              <option value="triangle">Triangle</option>
+              <option value="line">Line</option>
+              <option value="arrow">Arrow</option>
+              <option value="star">Star</option>
+            </select>
+          </div>
+
+          <!-- Add Image Button -->
+          <button id="addImageBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            Add Image
+          </button>
+          <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+        </div>
+
+        <!-- Undo / Redo / Delete / New PDF -->
+        <div class="flex items-center gap-1.5">
+          <button id="undoBtn" type="button" disabled title="Undo (Ctrl+Z)" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 disabled:opacity-40 disabled:pointer-events-none text-stone-700 text-xs font-semibold flex items-center gap-1 transition">
+            <i data-lucide="undo-2" class="w-4 h-4"></i>
+            Undo
+          </button>
+          <button id="redoBtn" type="button" disabled title="Redo (Ctrl+Y)" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 disabled:opacity-40 disabled:pointer-events-none text-stone-700 text-xs font-semibold flex items-center gap-1 transition">
+            <i data-lucide="redo-2" class="w-4 h-4"></i>
+            Redo
+          </button>
+          <button id="deleteSelectedBtn" type="button" title="Delete selected item" class="hidden px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold flex items-center gap-1 transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            Delete
+          </button>
+          <button id="changeFileBtn" type="button" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition">
+            New PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Properties & Modern Styling Bar -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-sm flex flex-wrap items-center gap-3.5">
+        <!-- Text Content Live Editor -->
+        <div class="flex items-center gap-2 flex-1 min-w-[210px]">
+          <label for="textContentInput" class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Text</label>
+          <input
+            id="textContentInput"
+            type="text"
+            value="Double-click or type here"
+            placeholder="Enter text..."
+            class="flex-1 px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:bg-white focus:outline-none focus:border-coral transition"
+          />
+        </div>
+
+        <!-- 8 Font Types Selector -->
+        <div class="flex items-center gap-1.5">
+          <label for="fontFamilySelect" class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Font</label>
+          <select id="fontFamilySelect" class="px-2.5 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-xs sm:text-sm font-medium focus:bg-white focus:outline-none focus:border-coral transition">
+            <option value="Inter" style="font-family: 'Inter', sans-serif;">1. Inter (Sans)</option>
+            <option value="Roboto" style="font-family: 'Roboto', sans-serif;">2. Roboto (Clean)</option>
+            <option value="Playfair Display" style="font-family: 'Playfair Display', serif;">3. Playfair Display</option>
+            <option value="Merriweather" style="font-family: 'Merriweather', serif;">4. Merriweather</option>
+            <option value="Fira Code" style="font-family: 'Fira Code', monospace;">5. Fira Code (Mono)</option>
+            <option value="Dancing Script" style="font-family: 'Dancing Script', cursive;">6. Dancing Script</option>
+            <option value="Oswald" style="font-family: 'Oswald', sans-serif;">7. Oswald</option>
+            <option value="Poppins" style="font-family: 'Poppins', sans-serif;">8. Poppins</option>
+          </select>
+        </div>
+
+        <!-- Font Size -->
+        <div class="flex items-center gap-1.5">
+          <label for="fontSizeInput" class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Size</label>
+          <input id="fontSizeInput" type="number" min="8" max="120" value="22" class="w-16 px-2.5 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-sm text-center font-semibold focus:bg-white focus:outline-none focus:border-coral transition" />
+        </div>
+
+        <!-- Modern Color Swatch Pill -->
+        <label for="primaryColorInput" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100/80 hover:bg-stone-200/70 border border-stone-200/80 cursor-pointer transition">
+          <input id="primaryColorInput" type="color" value="#1E1B18" class="modern-swatch w-5 h-5 cursor-pointer" />
+          <span class="text-xs font-semibold text-stone-700">Color</span>
+        </label>
+
+        <!-- Modern Segmented Background Fill Control -->
+        <div class="flex items-center bg-stone-100 p-1 rounded-full border border-stone-200/80">
+          <button id="fillNoneBtn" type="button" title="Transparent Background" class="px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 bg-white text-stone-800 shadow-sm transition">
+            <i data-lucide="ban" class="w-3.5 h-3.5 text-stone-400"></i>
+            No Fill
+          </button>
+          <div id="fillSolidGroup" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-stone-500 cursor-pointer transition">
+            <button id="fillSolidBtn" type="button" class="flex items-center gap-1.5 focus:outline-none">
+              <span>Fill</span>
+            </button>
+            <input id="bgFillColorInput" type="color" value="#FFE4DC" title="Choose Fill Color" class="modern-swatch w-4 h-4 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Stroke / Eraser Size -->
+        <div class="flex items-center gap-1.5 bg-stone-50 px-3 py-1.5 rounded-xl border border-stone-200/80">
+          <label for="strokeWidthInput" class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Size / Stroke</label>
+          <input id="strokeWidthInput" type="range" min="1" max="24" value="3" class="w-16 sm:w-20 accent-coral cursor-pointer" />
+          <span id="strokeWidthVal" class="text-xs font-bold text-stone-700 w-5 text-right">3</span>
+        </div>
+
+        <!-- Opacity Slider -->
+        <div class="flex items-center gap-1.5 bg-stone-50 px-3 py-1.5 rounded-xl border border-stone-200/80">
+          <label for="opacityInput" class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Opacity</label>
+          <input id="opacityInput" type="range" min="10" max="100" value="100" class="w-16 sm:w-20 accent-coral cursor-pointer" />
+          <span id="opacityVal" class="text-xs font-bold text-stone-700 w-8 text-right">100%</span>
+        </div>
+      </div>
+
+      <!-- Page Navigation + Download Bar -->
+      <div class="bg-white rounded-2xl border border-stone-200 px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <button id="prevPageBtn" type="button" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 disabled:opacity-40 text-xs font-bold text-stone-700 flex items-center gap-1">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i> Prev
+          </button>
+          <span id="pageIndicator" class="text-xs sm:text-sm font-bold text-stone-800 px-2">Page 1 of 1</span>
+          <button id="nextPageBtn" type="button" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 disabled:opacity-40 text-xs font-bold text-stone-700 flex items-center gap-1">
+            Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <p id="helperHint" class="text-xs text-stone-500 hidden md:block">
+          Click any text, shape, or image to move it. Double-click text to edit inline.
+        </p>
+
+        <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+          <input id="outputFilename" type="text" value="freepdf-edited" class="w-40 sm:w-48 px-3 py-2 rounded-xl border border-stone-300 text-xs sm:text-sm focus:outline-none focus:border-coral" />
+          <button id="savePdfBtn" type="button" class="px-5 py-2.5 rounded-xl bg-coral hover:bg-coral-dark text-white text-xs sm:text-sm font-bold transition shadow-md shadow-coral/20 flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Download Edited PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive PDF Canvas Stage -->
+      <div class="bg-stone-200/70 rounded-3xl border border-stone-300/80 p-4 sm:p-8 overflow-auto flex justify-center items-start min-h-[540px]">
+        <div id="canvasWrapper" class="relative shadow-xl bg-white select-none">
+          <!-- Bottom Layer: Crisp PDF Page Render -->
+          <canvas id="pdfBgCanvas" class="block"></canvas>
+          <!-- Top Layer: Interactive Text, Shapes, Drawings & Images -->
+          <canvas id="overlayCanvas" class="absolute inset-0 cursor-crosshair"></canvas>
+          <!-- On-Canvas Inline Text Editor -->
+          <textarea
+            id="inlineTextEditor"
+            rows="1"
+            spellcheck="false"
+            class="hidden absolute z-30 resize-none overflow-hidden border-2 border-dashed border-coral outline-none shadow-sm"
+          ></textarea>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script type="module" src="js/tools/edit.js"></script>
+</body>
+</html>
