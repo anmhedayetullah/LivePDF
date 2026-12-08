@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image to PDF — FreePDF</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF8F5',
+            sand: '#F3EFEA',
+            coral: {
+              DEFAULT: '#FF6B4A',
+              dark: '#E85636',
+              light: '#FFF1ED'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-cream text-stone-800 min-h-screen flex flex-col antialiased selection:bg-coral selection:text-white">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-coral text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="file-stack" class="w-5 h-5"></i>
+        </div>
+        <span class="font-bold text-xl tracking-tight text-stone-900">Free<span class="text-coral">PDF</span></span>
+      </a>
+      <a href="index.html" class="text-sm font-medium text-stone-600 hover:text-coral flex items-center gap-1.5 transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        All Tools
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="text-center mb-7">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-coral-light text-coral text-xs font-semibold mb-3 border border-coral/20">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        100% Client-Side • JPG, PNG &amp; WebP • Custom Page Layout
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">Image to PDF Converter</h1>
+      <p class="text-stone-600 mt-1.5 text-sm sm:text-base max-w-2xl mx-auto">
+        Combine one or more JPG, PNG, or WebP images into a clean, downloadable PDF—reorder pages, rotate images, and choose your page size.
+      </p>
+    </div>
+
+    <!-- Status Alert -->
+    <div id="statusAlert" class="hidden max-w-4xl mx-auto mb-6 p-4 rounded-2xl text-sm font-medium"></div>
+
+    <!-- Dropzone -->
+    <div id="dropzone" class="max-w-3xl mx-auto bg-white border-2 border-dashed border-stone-300 rounded-3xl p-10 sm:p-12 text-center cursor-pointer transition hover:border-coral shadow-sm">
+      <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple class="hidden" />
+      <div class="w-16 h-16 rounded-2xl bg-coral-light text-coral flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="images" class="w-8 h-8"></i>
+      </div>
+      <h2 class="text-xl font-bold text-stone-900">Drop your images here</h2>
+      <p class="text-sm text-stone-500 mt-1.5 mb-6">supports JPG, PNG, and WebP • select multiple images at once</p>
+      <button id="selectImagesBtn" type="button" class="px-6 py-3 rounded-2xl bg-coral hover:bg-coral-dark text-white text-sm font-bold transition shadow-md shadow-coral/20 inline-flex items-center gap-2">
+        <i data-lucide="upload" class="w-4 h-4"></i>
+        Select Images
+      </button>
+    </div>
+
+    <!-- Workspace -->
+    <div id="workspaceSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Page Order & Image Cards (8 cols) -->
+      <div class="lg:col-span-8 bg-white rounded-3xl border border-stone-200/90 p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-stone-100">
+          <div>
+            <h2 class="font-bold text-stone-900 text-base">PDF Pages Order</h2>
+            <p id="imageCountLabel" class="text-xs text-stone-500 mt-0.5">0 images selected</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="addMoreBtn" type="button" class="text-xs font-bold text-coral hover:underline">
+              + Add Images
+            </button>
+            <button id="clearAllBtn" type="button" class="text-xs font-semibold text-stone-500 hover:text-red-600 transition">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <div id="imageCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Right: PDF Settings & Export (4 cols) -->
+      <div class="lg:col-span-4 bg-white rounded-3xl border border-stone-200/90 p-6 shadow-sm space-y-5">
+        <h2 class="font-bold text-stone-900 text-base">PDF Settings</h2>
+
+        <!-- Page Size -->
+        <div>
+          <label for="pageSizeSelect" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">
+            Page Size
+          </label>
+          <select id="pageSizeSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium text-stone-800 focus:outline-none focus:border-coral">
+            <option value="FIT" selected>Fit to Image Size</option>
+            <option value="A4">A4 (210 × 297 mm)</option>
+            <option value="LETTER">US Letter (8.5 × 11 in)</option>
+          </select>
+        </div>
+
+        <!-- Orientation (for fixed page sizes) -->
+        <div id="orientationBox" class="hidden">
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">
+            Orientation
+          </label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="orientPortraitBtn" type="button" class="py-2 px-3 rounded-xl border-2 border-coral bg-coral-light text-coral text-xs font-extrabold transition">
+              Portrait
+            </button>
+            <button id="orientLandscapeBtn" type="button" class="py-2 px-3 rounded-xl border border-stone-200 hover:border-coral text-stone-700 text-xs font-bold transition">
+              Landscape
+            </button>
+          </div>
+        </div>
+
+        <!-- Margins -->
+        <div>
+          <label for="marginSelect" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">
+            Page Margin
+          </label>
+          <select id="marginSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium text-stone-800 focus:outline-none focus:border-coral">
+            <option value="0" selected>None (Full Bleed)</option>
+            <option value="18">Small (0.25 in)</option>
+            <option value="36">Medium (0.5 in)</option>
+            <option value="72">Large (1.0 in)</option>
+          </select>
+        </div>
+
+        <!-- Output Filename -->
+        <div class="pt-2 border-t border-stone-100">
+          <label for="outputFilename" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">
+            Output Filename
+          </label>
+          <div class="flex items-center">
+            <input id="outputFilename" type="text" value="freepdf-images" class="w-full px-3.5 py-2.5 rounded-l-xl border border-stone-300 text-sm focus:outline-none focus:border-coral" />
+            <span class="px-3 py-2.5 bg-stone-100 border border-l-0 border-stone-300 rounded-r-xl text-sm text-stone-500">.pdf</span>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <button id="generatePdfBtn" type="button" class="w-full py-3.5 rounded-2xl bg-coral hover:bg-coral-dark text-white font-bold text-base transition shadow-md shadow-coral/20 flex items-center justify-center gap-2">
+          <i data-lucide="file-down" class="w-5 h-5"></i>
+          <span>Convert to PDF</span>
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <script type="module" src="js/tools/image-to-pdf.js"></script>
+</body>
+</html>
