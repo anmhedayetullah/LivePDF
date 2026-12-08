@@ -10,13 +10,15 @@
       theme: {
         extend: {
           colors: {
-            cream: '#FAF8F5',
-            sand: '#F3EFEA',
-            coral: {
-              DEFAULT: '#FF6B4A',
-              dark: '#E85636',
-              light: '#FFF1ED'
-            }
+            toonCream: '#FFFDF5',
+            toonInk: '#18181B',
+            toonCoral: '#FF5A5F',
+            toonSunny: '#FFD166',
+            toonMint: '#06D6A0',
+            toonSky: '#118AB2',
+            toonGrape: '#8338EC',
+            toonPeach: '#FF9F1C',
+            toonBerry: '#FF4D8D'
           }
         }
       }
@@ -24,47 +26,213 @@
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="css/style.css" />
-</head>
-<body class="bg-cream text-stone-800 antialiased selection:bg-coral selection:text-white">
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
 
-  <!-- Navbar -->
-  <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-stone-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <a href="index.html" class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-coral text-white flex items-center justify-center shadow-sm">
+    @keyframes toonPopUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    /* Glassy Cartoon Navbar */
+    .toon-glass-nav {
+      background: rgba(255, 253, 245, 0.78);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border-bottom: 3px solid #18181B;
+      box-shadow: 0 4px 0 #18181B;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .toon-glass-nav.is-scrolled {
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 6px 0 #18181B;
+    }
+
+    .toon-mobile-menu {
+      background: rgba(255, 253, 245, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .toon-btn {
+      border: 2.5px solid #18181B;
+      box-shadow: 3px 3px 0 #18181B;
+    }
+
+    .toon-btn:hover {
+      transform: translate3d(-1px, -1px, 0);
+      box-shadow: 4px 4px 0 #18181B;
+    }
+
+    .toon-btn:active {
+      transform: translate3d(2px, 2px, 0);
+      box-shadow: 1px 1px 0 #18181B;
+    }
+
+    .hero-anim-1 {
+      animation: toonPopUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hero-anim-2 {
+      animation: toonPopUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+    }
+
+    .hero-anim-3 {
+      animation: toonPopUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    }
+
+    .hero-anim-4 {
+      animation: toonPopUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+    }
+
+    /* Fast Smooth Cartoon Cards */
+    .tool-card {
+      border: 3px solid #18181B;
+      box-shadow: 4px 4px 0 #18181B;
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+      transition:
+        opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.18s ease;
+    }
+
+    .tool-card.is-inview {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .tool-card:hover {
+      transform: translate3d(-2px, -4px, 0);
+      box-shadow: 6px 7px 0 #18181B;
+    }
+
+    .tool-card:active {
+      transform: translate3d(2px, 2px, 0);
+      box-shadow: 2px 2px 0 #18181B;
+    }
+
+    .tool-card .tool-icon {
+      border: 2.5px solid #18181B;
+      box-shadow: 2px 2px 0 #18181B;
+      transition: transform 0.18s ease;
+    }
+
+    .tool-card:hover .tool-icon {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    .tool-card .tool-arrow {
+      border: 2px solid #18181B;
+      box-shadow: 2px 2px 0 #18181B;
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+
+    .tool-card:hover .tool-arrow {
+      transform: translate3d(3px, 0, 0);
+      background-color: #FFD166;
+    }
+
+    .reveal-fast {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-fast.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-anim-1,
+      .hero-anim-2,
+      .hero-anim-3,
+      .hero-anim-4,
+      .tool-card,
+      .tool-card .tool-icon,
+      .tool-card .tool-arrow,
+      .reveal-fast {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-toonCream text-toonInk antialiased selection:bg-toonSunny selection:text-toonInk">
+
+  <!-- Glassy Cartoon Navbar -->
+  <header id="mainNavbar" class="toon-glass-nav sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-toonCoral text-white border-2 border-toonInk shadow-[2px_2px_0_#18181B] flex items-center justify-center transition-transform duration-150 group-hover:scale-105 group-hover:-rotate-3">
           <i data-lucide="file-stack" class="w-5 h-5"></i>
         </div>
-        <span class="font-bold text-xl tracking-tight text-stone-900">Free<span class="text-coral">PDF</span></span>
+        <span class="font-black text-xl tracking-tight text-toonInk whitespace-nowrap">
+          Free<span class="text-toonCoral">PDF</span>
+        </span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-stone-600">
-        <a href="#tools" class="hover:text-coral transition">All Tools</a>
-        <a href="#privacy" class="hover:text-coral transition">Privacy First</a>
-        <a href="merge.html" class="px-4 py-2 rounded-xl bg-coral text-white font-semibold hover:bg-coral-dark transition shadow-sm">
-          Merge PDF
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-toonInk">
+        <a href="#tools" class="px-3 py-1.5 rounded-xl bg-toonSunny/70 hover:bg-toonSunny border-2 border-toonInk transition whitespace-nowrap">All Tools</a>
+        <a href="#privacy" class="px-3 py-1.5 rounded-xl bg-toonMint/50 hover:bg-toonMint border-2 border-toonInk transition whitespace-nowrap">Privacy First</a>
+        <a href="create-pdf.html" class="toon-btn px-4 py-2 rounded-xl bg-toonCoral text-white font-extrabold transition whitespace-nowrap">
+          Create PDF
         </a>
       </nav>
+
+      <!-- Mobile Nav Trigger + CTA -->
+      <div class="flex md:hidden items-center gap-2">
+        <a href="create-pdf.html" class="toon-btn px-3.5 py-2 rounded-xl bg-toonCoral text-white text-xs font-extrabold transition whitespace-nowrap">
+          Create PDF
+        </a>
+        <button id="mobileMenuBtn" type="button" aria-label="Toggle Menu" class="toon-btn p-2 rounded-xl bg-toonSunny text-toonInk transition">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Glassy Mobile Dropdown -->
+    <div id="mobileMenu" class="toon-mobile-menu hidden md:hidden border-t-2 border-toonInk px-4 py-3 space-y-2 text-sm font-bold text-toonInk">
+      <a href="#tools" class="block py-2 px-3 rounded-xl bg-toonSunny/60 border-2 border-toonInk transition">All Tools</a>
+      <a href="#privacy" class="block py-2 px-3 rounded-xl bg-toonMint/60 border-2 border-toonInk transition">Privacy First</a>
     </div>
   </header>
 
   <!-- Hero Section -->
   <section class="pt-14 pb-12 px-4 sm:px-6 lg:px-8 text-center max-w-4xl mx-auto">
-    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-coral-light text-coral text-xs font-semibold mb-6 border border-coral/20">
-      <i data-lucide="shield-check" class="w-4 h-4"></i>
+    <div class="hero-anim-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-toonSunny text-toonInk text-xs font-extrabold mb-6 border-2 border-toonInk shadow-[3px_3px_0_#18181B]">
+      <i data-lucide="shield-check" class="w-4 h-4 text-toonCoral"></i>
       100% Client-Side • No Server Uploads • Free Forever
     </div>
-    <h1 class="text-4xl sm:text-5xl font-extrabold text-stone-900 tracking-tight leading-tight">
-      Every PDF tool you need, right inside your <span class="text-coral">browser.</span>
+    <h1 class="hero-anim-2 text-4xl sm:text-5xl font-black text-toonInk tracking-tight leading-tight">
+      Every PDF tool you need, right inside your
+      <span class="inline-block px-3 py-0.5 mt-1 rounded-2xl bg-toonSky text-white border-[3px] border-toonInk shadow-[4px_4px_0_#18181B] -rotate-1">
+        browser!
+      </span>
     </h1>
-    <p class="mt-4 text-lg text-stone-600 max-w-2xl mx-auto">
-      Merge, split, compress, convert, sign, and edit PDFs instantly with FreePDF. Zero sign-up, zero watermarks, and complete privacy.
+    <p class="hero-anim-3 mt-5 text-lg font-medium text-zinc-700 max-w-2xl mx-auto">
+      Create, merge, split, compress, convert, sign, and edit PDFs instantly with FreePDF. Zero sign-up, zero watermarks, and complete privacy.
     </p>
-    <div class="mt-8 flex flex-wrap justify-center gap-3">
-      <a href="merge.html" class="px-6 py-3.5 rounded-2xl bg-coral text-white font-semibold hover:bg-coral-dark transition shadow-md shadow-coral/20 flex items-center gap-2">
-        <i data-lucide="layers" class="w-5 h-5"></i>
-        Try Merge PDF Now
+    <div class="hero-anim-4 mt-8 flex flex-wrap justify-center gap-3.5">
+      <a href="create-pdf.html" class="toon-btn px-6 py-3.5 rounded-2xl bg-toonCoral text-white font-extrabold transition flex items-center gap-2">
+        <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+        Try Create PDF Now
       </a>
-      <a href="#tools" class="px-6 py-3.5 rounded-2xl bg-white text-stone-800 font-semibold border border-stone-200 hover:border-coral transition">
+      <a href="#tools" class="toon-btn px-6 py-3.5 rounded-2xl bg-toonMint text-toonInk font-extrabold transition">
         Explore All Tools
       </a>
     </div>
@@ -74,63 +242,75 @@
   <main id="tools" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
       <div>
-        <h2 class="text-2xl font-bold text-stone-900">All PDF Tools</h2>
-        <p class="text-sm text-stone-500 mt-1">Select a tool below to start processing immediately.</p>
+        <h2 class="text-2xl sm:text-3xl font-black text-toonInk inline-block px-3 py-1 rounded-xl bg-toonSunny border-2 border-toonInk shadow-[3px_3px_0_#18181B]">
+          All PDF Tools
+        </h2>
+        <p class="text-sm font-semibold text-zinc-700 mt-2">Select a tool below to start processing immediately.</p>
       </div>
       <div class="relative w-full sm:w-72">
-        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <i data-lucide="search" class="w-4 h-4 text-toonInk absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         <input
           id="toolSearch"
           type="text"
           placeholder="Filter tools (e.g. Delete, Rotate, Word)..."
-          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-coral"
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border-[2.5px] border-toonInk shadow-[3px_3px_0_#18181B] text-toonInk placeholder-zinc-500 text-sm font-semibold transition focus:outline-none focus:bg-toonSunny/30"
         />
       </div>
     </div>
 
-    <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
   </main>
 
   <!-- Privacy Section -->
-  <section id="privacy" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-    <div class="bg-white rounded-3xl border border-stone-200/80 p-8 sm:p-10 grid md:grid-cols-3 gap-8 shadow-sm">
+  <section id="privacy" class="reveal-fast max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="bg-toonSky text-white rounded-3xl border-[3px] border-toonInk shadow-[6px_6px_0_#18181B] p-8 sm:p-10 grid md:grid-cols-3 gap-8">
       <div class="flex gap-4">
-        <div class="w-11 h-11 rounded-2xl bg-coral-light text-coral flex items-center justify-center shrink-0">
+        <div class="w-12 h-12 rounded-2xl bg-toonSunny text-toonInk border-[2.5px] border-toonInk shadow-[3px_3px_0_#18181B] flex items-center justify-center shrink-0">
           <i data-lucide="cpu" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="font-bold text-stone-900">Local Browser Engine</h3>
-          <p class="text-sm text-stone-600 mt-1">All PDF manipulation runs directly in your browser's memory using WebAssembly and JavaScript.</p>
+          <h3 class="font-black text-white text-lg">Local Browser Engine</h3>
+          <p class="text-sm font-medium text-white/95 mt-1">All PDF manipulation runs directly in your browser's memory using WebAssembly and JavaScript.</p>
         </div>
       </div>
       <div class="flex gap-4">
-        <div class="w-11 h-11 rounded-2xl bg-coral-light text-coral flex items-center justify-center shrink-0">
+        <div class="w-12 h-12 rounded-2xl bg-toonMint text-toonInk border-[2.5px] border-toonInk shadow-[3px_3px_0_#18181B] flex items-center justify-center shrink-0">
           <i data-lucide="lock" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="font-bold text-stone-900">Zero Server Storage</h3>
-          <p class="text-sm text-stone-600 mt-1">Sensitive contracts, IDs, and invoices are never uploaded to any external cloud server.</p>
+          <h3 class="font-black text-white text-lg">Zero Server Storage</h3>
+          <p class="text-sm font-medium text-white/95 mt-1">Sensitive contracts, IDs, and invoices are never uploaded to any external cloud server.</p>
         </div>
       </div>
       <div class="flex gap-4">
-        <div class="w-11 h-11 rounded-2xl bg-coral-light text-coral flex items-center justify-center shrink-0">
+        <div class="w-12 h-12 rounded-2xl bg-toonBerry text-white border-[2.5px] border-toonInk shadow-[3px_3px_0_#18181B] flex items-center justify-center shrink-0">
           <i data-lucide="sparkles" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="font-bold text-stone-900">No Limits or Sign-ups</h3>
-          <p class="text-sm text-stone-600 mt-1">Use every tool freely with no daily task caps, paywalls, or account creation.</p>
+          <h3 class="font-black text-white text-lg">No Limits or Sign-ups</h3>
+          <p class="text-sm font-medium text-white/95 mt-1">Use every tool freely with no daily task caps, paywalls, or account creation.</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Footer -->
-  <footer class="border-t border-stone-200/80 py-8 text-center text-sm text-stone-500">
+  <footer class="border-t-[3px] border-toonInk bg-toonSunny/50 py-8 text-center text-sm font-bold text-toonInk">
     <p>FreePDF — Built for speed, simplicity, and 100% browser privacy.</p>
   </footer>
 
   <script>
+    const TOON_PALETTES = [
+      { cardBg: '#FFE8EC', iconBg: '#FF5A5F', iconColor: '#FFFFFF', badgeBg: '#FFD166' },
+      { cardBg: '#FFF3CC', iconBg: '#FF9F1C', iconColor: '#18181B', badgeBg: '#06D6A0' },
+      { cardBg: '#D8FFF3', iconBg: '#06D6A0', iconColor: '#18181B', badgeBg: '#FFD166' },
+      { cardBg: '#DCF3FF', iconBg: '#118AB2', iconColor: '#FFFFFF', badgeBg: '#FF9F1C' },
+      { cardBg: '#F0E5FF', iconBg: '#8338EC', iconColor: '#FFFFFF', badgeBg: '#06D6A0' },
+      { cardBg: '#FFE4F0', iconBg: '#FF4D8D', iconColor: '#FFFFFF', badgeBg: '#FFD166' }
+    ];
+
     const TOOLS = [
+      { name: 'Create PDF', desc: 'Write or paste text and export it as a formatted PDF.', icon: 'file-plus-2', href: 'create-pdf.html', ready: true },
       { name: 'Merge PDF', desc: 'Combine multiple PDF files into one ordered document.', icon: 'layers', href: 'merge.html', ready: true },
       { name: 'Split PDF', desc: 'Separate a PDF or extract specific pages into new files.', icon: 'scissors', href: 'split.html', ready: true },
       { name: 'Compress PDF', desc: 'Reduce PDF file size while preserving readability.', icon: 'minimize-2', href: 'compress.html', ready: true },
@@ -140,18 +320,40 @@
       { name: 'Add Page Number', desc: 'Insert customizable page numbers in headers or footers.', icon: 'hash', href: 'page-numbers.html', ready: true },
       { name: 'Add Watermark', desc: 'Stamp text or image watermarks over PDF pages.', icon: 'stamp', href: 'watermark.html', ready: true },
       { name: 'Protect PDF', desc: 'Encrypt your PDF with a secure password.', icon: 'shield', href: 'protect.html', ready: true },
-     { name: 'Sign PDF', desc: 'Draw, type, or upload your electronic signature.', icon: 'pen-tool', href: 'sign.html', ready: true },
-    { name: 'PDF to Word', desc: 'Convert scanned or text PDFs into an editable DOCX document with OCR.', icon: 'file-text', href: 'pdf-to-word.html', ready: true },
-    { name: 'Word to PDF', desc: 'Turn DOCX files into clean, formatted PDFs.', icon: 'file-check', href: 'word-to-pdf.html', ready: true },
-     { name: 'PDF to Image', desc: 'Export PDF pages as high-resolution PNG or JPGs.', icon: 'image', href: 'pdf-to-image.html', ready: true },
-     { name: 'Image to PDF', desc: 'Combine JPG, PNG, or WebP images into a single PDF.', icon: 'images', href: 'image-to-pdf.html', ready: true },
-      { name: 'PDF to Text', desc: 'Extract plain text or run OCR on scanned PDFs.', icon: 'align-left', href: '#', ready: false },
-      { name: 'Create PDF', desc: 'Write and format a new PDF document from scratch.', icon: 'file-plus', href: '#', ready: false },
-      { name: 'PDF Translator', desc: 'Extract and translate PDF text across languages.', icon: 'languages', href: '#', ready: false }
+      { name: 'Sign PDF', desc: 'Draw, type, or upload your electronic signature.', icon: 'pen-tool', href: 'sign.html', ready: true },
+      { name: 'PDF to Word', desc: 'Convert scanned or text PDFs into an editable DOCX document with OCR.', icon: 'file-text', href: 'pdf-to-word.html', ready: true },
+      { name: 'Word to PDF', desc: 'Turn DOCX files into clean, formatted PDFs.', icon: 'file-check', href: 'word-to-pdf.html', ready: true },
+      { name: 'PDF to Image', desc: 'Export PDF pages as high-resolution PNG or JPGs.', icon: 'image', href: 'pdf-to-image.html', ready: true },
+      { name: 'Image to PDF', desc: 'Combine JPG, PNG, or WebP images into a single PDF.', icon: 'images', href: 'image-to-pdf.html', ready: true },
+      { name: 'PDF to Text', desc: 'Extract clean plain text from PDF files to copy or save.', icon: 'file-type', href: 'pdf-to-text.html', ready: true },
+      { name: 'PDF Translator', desc: 'Extract PDF text, translate languages, and export.', icon: 'languages', href: 'pdf-translator.html', ready: true }
     ];
 
     const grid = document.getElementById('toolsGrid');
     const searchInput = document.getElementById('toolSearch');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mainNavbar = document.getElementById('mainNavbar');
+
+    mobileMenuBtn?.addEventListener('click', () => {
+      mobileMenu?.classList.toggle('hidden');
+    });
+
+    mobileMenu?.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    const cardObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-inview');
+            cardObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -20px 0px' }
+    );
 
     function renderTools(filter = '') {
       const q = filter.toLowerCase().trim();
@@ -159,32 +361,62 @@
         (t) => t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q)
       );
 
-      grid.innerHTML = filtered.map((tool) => `
-        <a href="${tool.href}"
-           ${!tool.ready ? `onclick="event.preventDefault(); alert('${tool.name} is next in our build queue!');"` : ''}
-           class="tool-card group bg-white rounded-2xl p-6 border border-stone-200/90 flex flex-col justify-between relative">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-11 h-11 rounded-xl bg-coral-light text-coral flex items-center justify-center group-hover:bg-coral group-hover:text-white transition">
-                <i data-lucide="${tool.icon}" class="w-5 h-5"></i>
-              </div>
-              ${
-                tool.ready
-                  ? '<span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Ready</span>'
-                  : '<span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-500">Soon</span>'
-              }
-            </div>
-            <h3 class="font-bold text-stone-900 text-lg group-hover:text-coral transition">${tool.name}</h3>
-            <p class="text-sm text-stone-500 mt-1.5 leading-relaxed">${tool.desc}</p>
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-toonSunny/50 rounded-2xl border-[3px] border-toonInk shadow-[4px_4px_0_#18181B] p-10 text-center text-sm font-bold text-toonInk">
+            No PDF tools match "<span class="underline decoration-toonCoral decoration-2">${filter}</span>".
           </div>
-        </a>
-      `).join('');
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((tool, idx) => {
+        const pal = TOON_PALETTES[idx % TOON_PALETTES.length];
+        return `
+          <a href="${tool.href}"
+             style="background-color: ${pal.cardBg}; transition-delay: ${Math.min(idx * 20, 200)}ms;"
+             ${!tool.ready ? `onclick="event.preventDefault(); alert('${tool.name} is next in our build queue!');"` : ''}
+             class="tool-card group rounded-2xl p-6 flex flex-col justify-between text-toonInk">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="tool-icon w-11 h-11 rounded-xl flex items-center justify-center"
+                     style="background-color: ${pal.iconBg}; color: ${pal.iconColor};">
+                  <i data-lucide="${tool.icon}" class="w-5 h-5"></i>
+                </div>
+                <span class="tool-arrow w-8 h-8 rounded-lg flex items-center justify-center text-base font-black"
+                      style="background-color: ${pal.badgeBg};">&rarr;</span>
+              </div>
+              <h3 class="font-black text-toonInk text-lg leading-snug">${tool.name}</h3>
+              <p class="text-sm font-medium text-zinc-700 mt-1.5 leading-relaxed">${tool.desc}</p>
+            </div>
+          </a>
+        `;
+      }).join('');
 
       lucide.createIcons();
+      grid.querySelectorAll('.tool-card').forEach((card) => cardObserver.observe(card));
     }
+
+    window.addEventListener('scroll', () => {
+      mainNavbar?.classList.toggle('is-scrolled', window.scrollY > 12);
+    }, { passive: true });
 
     searchInput.addEventListener('input', (e) => renderTools(e.target.value));
     renderTools();
+
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+
+    document.querySelectorAll('.reveal-fast').forEach((el) => revealObserver.observe(el));
   </script>
 </body>
 </html>

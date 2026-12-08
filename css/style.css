@@ -1,26 +1,122 @@
+:root {
+  --bg-onyx: #000000;
+  --bg-onyx-card: #141414;
+  --bg-charcoal: #2B2B2B;
+  --azure-dark: #00638E;
+  --azure-deep: #004A6B;
+  --azure-light: #BFD8E3;
+  --azure-mist: #8CB9CC;
+  --paper-white: #FFFFFF;
+  --brand-gradient: linear-gradient(125deg, #000000 0%, #004A6B 42%, #00638E 76%, #8CB9CC 125%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
 body {
-  background-color: #FAF8F5;
-  color: #1E1B18;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  margin: 0;
+  background-color: var(--bg-onyx);
+  background-image:
+    radial-gradient(circle at 15% 6%, rgba(0, 99, 142, 0.24), transparent 38%),
+    radial-gradient(circle at 86% 18%, rgba(140, 185, 204, 0.12), transparent 42%);
+  color: var(--paper-white);
 }
 
-.dropzone-active {
-  border-color: #FF6B4A !important;
-  background-color: #FFF3EE !important;
-  transform: scale(1.01);
+/* Custom Dark Azure Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
 }
 
-.tool-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+::-webkit-scrollbar-track {
+  background: var(--bg-onyx-card);
 }
 
-.tool-card:hover {
-  transform: translateY(-3px);
-  border-color: #FF6B4A;
-  box-shadow: 0 12px 24px -8px rgba(255, 107, 74, 0.16);
+::-webkit-scrollbar-thumb {
+  background: var(--bg-charcoal);
+  border-radius: 9999px;
+  border: 2px solid var(--bg-onyx-card);
 }
 
-.pdf-card-dragging {
-  opacity: 0.5;
-  border-color: #FF6B4A !important;
+::-webkit-scrollbar-thumb:hover {
+  background: var(--azure-dark);
 }
+
+/* Button & Link Press Feedback */
+button,
+a[class*="rounded-"] {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.2s ease,
+              background-color 0.2s ease,
+              border-color 0.2s ease,
+              color 0.2s ease;
+}
+
+button:active:not(:disabled),
+a[class*="rounded-"]:active {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Form Controls Polish */
+input[type="text"],
+input[type="number"],
+input[type="password"],
+input[type="search"],
+select,
+textarea {
+  background-color: var(--bg-onyx-card);
+  color: var(--paper-white);
+  border-color: var(--bg-charcoal);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="password"]:focus,
+input[type="search"]:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--azure-dark);
+  box-shadow: 0 0 0 3px rgba(0, 99, 142, 0.32);
+}
+
+/* Glassy Surface Utility */
+.glass-panel {
+  background: rgba(20, 20, 20, 0.78);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(191, 216, 227, 0.14);
+  box-shadow: 0 14px 32px -14px rgba(0, 0, 0, 0.78);
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+```[cite: 2]
+
+Would you like to apply this Dark Azure / Onyx palette to `create-pdf.html` and `pdf-translator.html` as well?

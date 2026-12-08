@@ -1,0 +1,1344 @@
+import { downloadBlob } from '../core/utils.js';
+
+// Mode Switcher Elements
+const modeTextBtn = document.getElementById('modeTextBtn');
+const modeScanBtn = document.getElementById('modeScanBtn');
+const textModePanel = document.getElementById('textModePanel');
+const scanModePanel = document.getElementById('scanModePanel');
+const textFontSizeBox = document.getElementById('textFontSizeBox');
+
+// Text Mode Elements
+const statusAlert = document.getElementById('statusAlert');
+const docStatsLabel = document.getElementById('docStatsLabel');
+const docTitleInput = document.getElementById('docTitleInput');
+const docBodyTextarea = document.getElementById('docBodyTextarea');
+const insertBulletBtn = document.getElementById('insertBulletBtn');
+const clearEditorBtn = document.getElementById('clearEditorBtn');
+
+// Camera Document Scan Elements
+const scanCountLabel = document.getElementById('scanCountLabel');
+const openCameraBtn = document.getElementById('openCameraBtn');
+const addScanImagesBtn = document.getElementById('addScanImagesBtn');
+const clearScanImagesBtn = document.getElementById('clearScanImagesBtn');
+const scanFileInput = document.getElementById('scanFileInput');
+const scanDropEmpty = document.getElementById('scanDropEmpty');
+const scanPagesGrid = document.getElementById('scanPagesGrid');
+const scanFilterBtns = document.querySelectorAll('.scan-filter-btn');
+
+// Live Camera Elements
+const cameraViewBox = document.getElementById('cameraViewBox');
+const cameraVideoEl = document.getElementById('cameraVideoEl');
+const switchCameraBtn = document.getElementById('switchCameraBtn');
+const closeCameraBtn = document.getElementById('closeCameraBtn');
+const snapPhotoBtn = document.getElementById('snapPhotoBtn');
+
+// Free-Edit Crop Overlay Elements
+const cropEditorBox = document.getElementById('cropEditorBox');
+const cropEditorTitle = document.getElementById('cropEditorTitle');
+const squareCropBtn = document.getElementById('squareCropBtn');
+const resetCropQuadBtn = document.getElementById('resetCropQuadBtn');
+const closeCropEditorBtn = document.getElementById('closeCropEditorBtn');
+const cropAndNextCameraBtn = document.getElementById('cropAndNextCameraBtn');
+const cropStage = document.getElementById('cropStage');
+const cropStageImg = document.getElementById('cropStageImg');
+const cropSvgOverlay = document.getElementById('cropSvgOverlay');
+const cropHandlesLayer = document.getElementById('cropHandlesLayer');
+
+// Shared PDF Setup Elements
+const pageSizeSelect = document.getElementById('pageSizeSelect');
+const orientationBox = document.getElementById('orientationBox');
+const orientPortraitBtn = document.getElementById('orientPortraitBtn');
+const orientLandscapeBtn = document.getElementById('orientLandscapeBtn');
+const marginSelect = document.getElementById('marginSelect');
+const fontSizeInput = document.getElementById('fontSizeInput');
+const fontSizeVal = document.getElementById('fontSizeVal');
+const pageNumbersCheck = document.getElementById('pageNumbersCheck');
+
+const outputFilenameInput = document.getElementById('outputFilename');
+const createPdfBtn = document.getElementById('createPdfBtn');
+
+// State
+let activeMode = 'text'; // 'text' | 'scan'
+let orientation = 'portrait'; // 'portrait' | 'landscape'
+let scanFilter = 'magic'; // 'magic' | 'contrast' | 'none'
+let cameraStream = null;
+let cameraFacing = 'environment'; // 'environment' (rear) | 'user' (front)
+// Each page uses a free 4-corner quad [tl, tr, br, bl] in normalized 0..1 coordinates
+// Array<{ id, name, url, width, height, rotation, quad: [{x,y},{x,y},{x,y},{x,y}] }>
+let scanPages = [];
+let editingScanId = null;
+let activeDragHandle = null; // 'tl' | 'tr' | 'br' | 'bl' | 'top' | 'right' | 'bottom' | 'left' | 'move'
+let dragStartNorm = null;
+let dragStartQuad = null;
+let isBusy = false;
+
+function refreshIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+refreshIcons();
+
+function makeId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function cloneQuad(q) {
+  return q.map((p) => ({ x: p.x, y: p.y }));
+}
+
+function defaultInsetQuad() {
+  return [
+    { x: 0.08, y: 0.08 },
+    { x: 0.92, y: 0.08 },
+    { x: 0.92, y: 0.92 },
+    { x: 0.08, y: 0.92 }
+  ];
+}
+
+function fullImageQuad() {
+  return [
+    { x: 0.0, y: 0.0 },
+    { x: 1.0, y: 0.0 },
+    { x: 1.0, y: 1.0 },
+    { x: 0.0, y: 1.0 }
+  ];
+}
+
+function showAlert(message, type = 'error') {
+  statusAlert.classList.remove(
+    'hidden',
+    'bg-red-50',
+    'text-red-700',
+    'border-red-200',
+    'bg-emerald-50',
+    'text-emerald-700',
+    'border-emerald-200'
+  );
+  statusAlert.classList.add('border');
+  if (type === 'error') {
+    statusAlert.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+  } else {
+    statusAlert.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+  }
+  statusAlert.textContent = message;
+}
+
+function hideAlert() {
+  statusAlert.classList.add('hidden');
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+// Live Camera Stream Controls
+function stopCameraStream() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach((t) => t.stop());
+    cameraStream = null;
+  }
+  cameraVideoEl.srcObject = null;
+  cameraViewBox.classList.add('hidden');
+}
+
+async function startCameraStream(facing = cameraFacing) {
+  hideAlert();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showAlert('Camera API is not supported in this browser. Use "Add Images" instead.');
+    return;
+  }
+
+  stopCameraStream();
+  cameraFacing = facing;
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: facing } },
+      audio: false
+    });
+    cameraStream = stream;
+    cameraVideoEl.srcObject = stream;
+    cameraViewBox.classList.remove('hidden');
+    cropEditorBox.classList.add('hidden');
+    editingScanId = null;
+    await cameraVideoEl.play().catch(() => {});
+    refreshIcons();
+  } catch (err) {
+    console.error(err);
+    showAlert('Could not access camera. Please allow camera permission or use "Add Images".');
+  }
+}
+
+openCameraBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  if (!isBusy) startCameraStream(cameraFacing);
+});
+
+switchCameraBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  if (!isBusy) startCameraStream(cameraFacing === 'environment' ? 'user' : 'environment');
+});
+
+closeCameraBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  stopCameraStream();
+});
+
+snapPhotoBtn.addEventListener('click', async (e) => {
+  e.preventDefault();
+  if (!cameraStream || isBusy) return;
+
+  const vw = cameraVideoEl.videoWidth || 1280;
+  const vh = cameraVideoEl.videoHeight || 720;
+  if (!vw || !vh) {
+    showAlert('Camera frame is still loading. Try again in a moment.');
+    return;
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = vw;
+  canvas.height = vh;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(cameraVideoEl, 0, 0, vw, vh);
+
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.94));
+  if (!blob) return;
+
+  const pageNum = scanPages.length + 1;
+  const url = URL.createObjectURL(blob);
+  const entry = {
+    id: makeId(),
+    name: `Camera_Page_${pageNum}.jpg`,
+    url,
+    width: vw,
+    height: vh,
+    rotation: 0,
+    quad: defaultInsetQuad()
+  };
+
+  scanPages.push(entry);
+  stopCameraStream();
+  renderScanGrid();
+  await openCropEditor(entry.id);
+});
+
+// Mode Toggle
+function setMode(mode) {
+  activeMode = mode;
+  hideAlert();
+  if (mode === 'text') {
+    stopCameraStream();
+    modeTextBtn.className = 'px-5 py-2.5 rounded-xl bg-coral text-white text-xs sm:text-sm font-bold transition flex items-center gap-2';
+    modeScanBtn.className = 'px-5 py-2.5 rounded-xl text-stone-700 hover:bg-stone-100 text-xs sm:text-sm font-bold transition flex items-center gap-2';
+    textModePanel.classList.remove('hidden');
+    scanModePanel.classList.add('hidden');
+    textFontSizeBox.classList.remove('hidden');
+    if (pageSizeSelect.value === 'FIT') pageSizeSelect.value = 'A4';
+    if (marginSelect.value === '0') marginSelect.value = '54';
+  } else {
+    modeScanBtn.className = 'px-5 py-2.5 rounded-xl bg-coral text-white text-xs sm:text-sm font-bold transition flex items-center gap-2';
+    modeTextBtn.className = 'px-5 py-2.5 rounded-xl text-stone-700 hover:bg-stone-100 text-xs sm:text-sm font-bold transition flex items-center gap-2';
+    scanModePanel.classList.remove('hidden');
+    textModePanel.classList.add('hidden');
+    textFontSizeBox.classList.add('hidden');
+    pageSizeSelect.value = 'FIT';
+    marginSelect.value = '0';
+    pageNumbersCheck.checked = false;
+    if (editingScanId) {
+      requestAnimationFrame(() => renderCropOverlay());
+    }
+  }
+  syncPageSizeUi();
+  refreshIcons();
+}
+
+modeTextBtn.addEventListener('click', () => setMode('text'));
+modeScanBtn.addEventListener('click', () => setMode('scan'));
+
+function syncPageSizeUi() {
+  orientationBox.classList.toggle('hidden', pageSizeSelect.value === 'FIT');
+}
+
+pageSizeSelect.addEventListener('change', syncPageSizeUi);
+
+// Text Mode Controls
+function updateStats() {
+  const combined = `${docTitleInput.value || ''} ${docBodyTextarea.value || ''}`.trim();
+  const words = combined ? combined.split(/\s+/).length : 0;
+  const chars = (docBodyTextarea.value || '').length;
+  docStatsLabel.textContent = `${words} ${words === 1 ? 'word' : 'words'} • ${chars} characters`;
+}
+
+docTitleInput.addEventListener('input', updateStats);
+docBodyTextarea.addEventListener('input', updateStats);
+fontSizeInput.addEventListener('input', () => {
+  fontSizeVal.textContent = `${fontSizeInput.value} pt`;
+});
+
+insertBulletBtn.addEventListener('click', () => {
+  const start = docBodyTextarea.selectionStart ?? docBodyTextarea.value.length;
+  const end = docBodyTextarea.selectionEnd ?? docBodyTextarea.value.length;
+  const val = docBodyTextarea.value;
+  const needsNewline = start > 0 && val[start - 1] !== '\n';
+  const snippet = `${needsNewline ? '\n' : ''}- `;
+  docBodyTextarea.value = val.slice(0, start) + snippet + val.slice(end);
+  const nextPos = start + snippet.length;
+  docBodyTextarea.focus();
+  docBodyTextarea.setSelectionRange(nextPos, nextPos);
+  updateStats();
+});
+
+clearEditorBtn.addEventListener('click', () => {
+  if (isBusy) return;
+  docTitleInput.value = '';
+  docBodyTextarea.value = '';
+  hideAlert();
+  updateStats();
+});
+
+// Orientation Controls
+function setOrientation(mode) {
+  orientation = mode;
+  if (mode === 'portrait') {
+    orientPortraitBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-coral bg-coral-light text-coral text-xs font-extrabold transition';
+    orientLandscapeBtn.className = 'py-2.5 px-3 rounded-xl border border-stone-200 hover:border-coral text-stone-700 text-xs font-bold transition';
+  } else {
+    orientLandscapeBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-coral bg-coral-light text-coral text-xs font-extrabold transition';
+    orientPortraitBtn.className = 'py-2.5 px-3 rounded-xl border border-stone-200 hover:border-coral text-stone-700 text-xs font-bold transition';
+  }
+}
+
+orientPortraitBtn.addEventListener('click', () => setOrientation('portrait'));
+orientLandscapeBtn.addEventListener('click', () => setOrientation('landscape'));
+
+// Document Filter Buttons
+function syncFilterButtons() {
+  scanFilterBtns.forEach((btn) => {
+    const isActive = btn.dataset.scanFilter === scanFilter;
+    btn.className = isActive
+      ? 'scan-filter-btn px-3 py-1.5 rounded-xl bg-coral text-white text-xs font-bold transition'
+      : 'scan-filter-btn px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-stone-700 hover:border-coral text-xs font-bold transition';
+  });
+  renderScanGrid();
+}
+
+scanFilterBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    scanFilter = btn.dataset.scanFilter;
+    syncFilterButtons();
+  });
+});
+
+function getCssFilterForScan() {
+  if (scanFilter === 'magic') return 'grayscale(100%) contrast(150%) brightness(108%)';
+  if (scanFilter === 'contrast') return 'contrast(130%) saturate(108%)';
+  return 'none';
+}
+
+// Camera Document Image Upload & Clear All
+addScanImagesBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  if (!isBusy) {
+    stopCameraStream();
+    scanFileInput.value = '';
+    scanFileInput.click();
+  }
+});
+
+scanFileInput.addEventListener('change', (e) => {
+  const files = e.target.files ? Array.from(e.target.files) : [];
+  e.target.value = '';
+  if (files.length) handleScanFiles(files);
+});
+
+function clearAllScans() {
+  stopCameraStream();
+  for (const item of scanPages) {
+    if (item.url) URL.revokeObjectURL(item.url);
+  }
+  scanPages = [];
+  editingScanId = null;
+  activeDragHandle = null;
+  dragStartNorm = null;
+  dragStartQuad = null;
+  scanFileInput.value = '';
+  cropEditorBox.classList.add('hidden');
+  cropSvgOverlay.innerHTML = '';
+  cropHandlesLayer.innerHTML = '';
+  renderScanGrid();
+  hideAlert();
+}
+
+clearScanImagesBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  if (!isBusy) {
+    clearAllScans();
+  }
+});
+
+function loadDims(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve({ width: img.naturalWidth || 800, height: img.naturalHeight || 1000 });
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+async function handleScanFiles(files) {
+  if (isBusy) return;
+  hideAlert();
+
+  const valid = files.filter((f) => {
+    if (!f) return false;
+    const lower = f.name.toLowerCase();
+    return (
+      ['image/jpeg', 'image/png', 'image/webp'].includes(f.type) ||
+      lower.endsWith('.jpg') ||
+      lower.endsWith('.jpeg') ||
+      lower.endsWith('.png') ||
+      lower.endsWith('.webp')
+    );
+  });
+
+  if (!valid.length) {
+    showAlert('Please choose JPG, PNG, or WebP images for Camera Document Scan.');
+    return;
+  }
+
+  isBusy = true;
+  let firstNewItem = null;
+  try {
+    for (const file of valid) {
+      const url = URL.createObjectURL(file);
+      const dims = await loadDims(url);
+      const entry = {
+        id: makeId(),
+        name: file.name,
+        url,
+        width: dims.width,
+        height: dims.height,
+        rotation: 0,
+        quad: defaultInsetQuad()
+      };
+      if (!firstNewItem) firstNewItem = entry;
+      scanPages.push(entry);
+    }
+
+    renderScanGrid();
+    if (firstNewItem) {
+      await openCropEditor(firstNewItem.id);
+    }
+  } catch (err) {
+    console.error(err);
+    showAlert('Could not load one of the selected images.');
+  } finally {
+    isBusy = false;
+  }
+}
+
+// Advanced Free-Edit 4-Corner + 4-Edge + Pan Cropping
+function getDisplayedImageRect() {
+  const stageRect = cropStage.getBoundingClientRect();
+  const stageW = Math.max(1, stageRect.width);
+  const stageH = Math.max(1, stageRect.height);
+  const natW = cropStageImg.naturalWidth || 1000;
+  const natH = cropStageImg.naturalHeight || 1000;
+  const imgRatio = natW / Math.max(1, natH);
+  const stageRatio = stageW / stageH;
+
+  let dispW;
+  let dispH;
+  if (imgRatio > stageRatio) {
+    dispW = stageW;
+    dispH = dispW / imgRatio;
+  } else {
+    dispH = stageH;
+    dispW = dispH * imgRatio;
+  }
+
+  const left = (stageW - dispW) / 2;
+  const top = (stageH - dispH) / 2;
+  return { left, top, width: dispW, height: dispH };
+}
+
+async function openCropEditor(scanId) {
+  const item = scanPages.find((p) => p.id === scanId);
+  if (!item) return;
+  editingScanId = scanId;
+  cropEditorTitle.textContent = `${item.name} — Drag any corner independently, pull edges, or drag inside to move`;
+  cropEditorBox.classList.remove('hidden');
+
+  await new Promise((resolve) => {
+    if (cropStageImg.src === item.url && cropStageImg.complete && cropStageImg.naturalWidth > 0) {
+      resolve();
+    } else {
+      cropStageImg.onload = () => resolve();
+      cropStageImg.onerror = () => resolve();
+      cropStageImg.src = item.url;
+    }
+  });
+
+  requestAnimationFrame(() => renderCropOverlay());
+}
+
+squareCropBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  const item = scanPages.find((p) => p.id === editingScanId);
+  if (!item) return;
+  const minX = Math.max(0, Math.min(item.quad[0].x, item.quad[3].x));
+  const maxX = Math.min(1, Math.max(item.quad[1].x, item.quad[2].x));
+  const minY = Math.max(0, Math.min(item.quad[0].y, item.quad[1].y));
+  const maxY = Math.min(1, Math.max(item.quad[2].y, item.quad[3].y));
+  item.quad = [
+    { x: minX, y: minY },
+    { x: maxX, y: minY },
+    { x: maxX, y: maxY },
+    { x: minX, y: maxY }
+  ];
+  renderCropOverlay();
+});
+
+resetCropQuadBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  const item = scanPages.find((p) => p.id === editingScanId);
+  if (!item) return;
+  item.quad = fullImageQuad();
+  renderCropOverlay();
+});
+
+closeCropEditorBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  editingScanId = null;
+  activeDragHandle = null;
+  dragStartNorm = null;
+  dragStartQuad = null;
+  cropEditorBox.classList.add('hidden');
+  renderScanGrid();
+});
+
+cropAndNextCameraBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  editingScanId = null;
+  activeDragHandle = null;
+  dragStartNorm = null;
+  dragStartQuad = null;
+  cropEditorBox.classList.add('hidden');
+  renderScanGrid();
+  startCameraStream(cameraFacing);
+});
+
+function clamp01(val) {
+  return Math.max(0, Math.min(1, val));
+}
+
+function clientToNorm(clientX, clientY) {
+  const rect = getDisplayedImageRect();
+  const stageRect = cropStage.getBoundingClientRect();
+  const relX = clientX - stageRect.left;
+  const relY = clientY - stageRect.top;
+  return {
+    nx: clamp01((relX - rect.left) / Math.max(1, rect.width)),
+    ny: clamp01((relY - rect.top) / Math.max(1, rect.height))
+  };
+}
+
+function updateQuadFromClientPoint(item, clientX, clientY) {
+  if (!activeDragHandle || !item) return;
+  const { nx, ny } = clientToNorm(clientX, clientY);
+  const q = item.quad;
+
+  if (activeDragHandle === 'move' && dragStartNorm && dragStartQuad) {
+    const dx = nx - dragStartNorm.nx;
+    const dy = ny - dragStartNorm.ny;
+    const minX = Math.min(...dragStartQuad.map((p) => p.x));
+    const maxX = Math.max(...dragStartQuad.map((p) => p.x));
+    const minY = Math.min(...dragStartQuad.map((p) => p.y));
+    const maxY = Math.max(...dragStartQuad.map((p) => p.y));
+    const clampedDx = Math.max(-minX, Math.min(1 - maxX, dx));
+    const clampedDy = Math.max(-minY, Math.min(1 - maxY, dy));
+    item.quad = dragStartQuad.map((p) => ({
+      x: clamp01(p.x + clampedDx),
+      y: clamp01(p.y + clampedDy)
+    }));
+    return;
+  }
+
+  // Free independent corner dragging (TL=0, TR=1, BR=2, BL=3)
+  if (activeDragHandle === 'tl') {
+    q[0] = { x: nx, y: ny };
+  } else if (activeDragHandle === 'tr') {
+    q[1] = { x: nx, y: ny };
+  } else if (activeDragHandle === 'br') {
+    q[2] = { x: nx, y: ny };
+  } else if (activeDragHandle === 'bl') {
+    q[3] = { x: nx, y: ny };
+  } else if (activeDragHandle === 'top') {
+    const dy = ny - (q[0].y + q[1].y) / 2;
+    q[0].y = clamp01(q[0].y + dy);
+    q[1].y = clamp01(q[1].y + dy);
+  } else if (activeDragHandle === 'bottom') {
+    const dy = ny - (q[2].y + q[3].y) / 2;
+    q[2].y = clamp01(q[2].y + dy);
+    q[3].y = clamp01(q[3].y + dy);
+  } else if (activeDragHandle === 'left') {
+    const dx = nx - (q[0].x + q[3].x) / 2;
+    q[0].x = clamp01(q[0].x + dx);
+    q[3].x = clamp01(q[3].x + dx);
+  } else if (activeDragHandle === 'right') {
+    const dx = nx - (q[1].x + q[2].x) / 2;
+    q[1].x = clamp01(q[1].x + dx);
+    q[2].x = clamp01(q[2].x + dx);
+  }
+}
+
+function renderCropOverlay() {
+  const item = scanPages.find((p) => p.id === editingScanId);
+  if (!item) return;
+
+  const rect = getDisplayedImageRect();
+  const stageRect = cropStage.getBoundingClientRect();
+  const stageW = Math.max(1, stageRect.width);
+  const stageH = Math.max(1, stageRect.height);
+
+  cropSvgOverlay.setAttribute('viewBox', `0 0 ${stageW} ${stageH}`);
+
+  const pts = item.quad.map((pt) => ({
+    px: rect.left + pt.x * rect.width,
+    py: rect.top + pt.y * rect.height
+  }));
+
+  const [tl, tr, br, bl] = pts;
+  const polyPoints = `${tl.px},${tl.py} ${tr.px},${tr.py} ${br.px},${br.py} ${bl.px},${bl.py}`;
+
+  // Darken outside polygon so user sees exact cut-out region
+  const outerPath = `M 0 0 H ${stageW} V ${stageH} H 0 Z M ${tl.px} ${tl.py} L ${bl.px} ${bl.py} L ${br.px} ${br.py} L ${tr.px} ${tr.py} Z`;
+
+  // Midpoint grid lines inside free quad
+  const topMid = { x: (tl.px + tr.px) / 2, y: (tl.py + tr.py) / 2 };
+  const botMid = { x: (bl.px + br.px) / 2, y: (bl.py + br.py) / 2 };
+  const leftMid = { x: (tl.px + bl.px) / 2, y: (tl.py + bl.py) / 2 };
+  const rightMid = { x: (tr.px + br.px) / 2, y: (tr.py + br.py) / 2 };
+
+  cropSvgOverlay.innerHTML = `
+    <path d="${outerPath}" fill="rgba(15, 23, 42, 0.66)" fill-rule="evenodd"></path>
+    <polygon points="${polyPoints}" fill="rgba(255, 107, 74, 0.08)" stroke="#FF6B4A" stroke-width="2.5"></polygon>
+    <line x1="${topMid.x}" y1="${topMid.y}" x2="${botMid.x}" y2="${botMid.y}" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="4 4"></line>
+    <line x1="${leftMid.x}" y1="${leftMid.y}" x2="${rightMid.x}" y2="${rightMid.y}" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="4 4"></line>
+  `;
+
+  const edgeHandles = [
+    { key: 'top', px: topMid.x, py: topMid.y, cursor: 'ns-resize' },
+    { key: 'bottom', px: botMid.x, py: botMid.y, cursor: 'ns-resize' },
+    { key: 'left', px: leftMid.x, py: leftMid.y, cursor: 'ew-resize' },
+    { key: 'right', px: rightMid.x, py: rightMid.y, cursor: 'ew-resize' }
+  ];
+
+  const cornerHandles = [
+    { key: 'tl', px: tl.px, py: tl.py, label: 'TL' },
+    { key: 'tr', px: tr.px, py: tr.py, label: 'TR' },
+    { key: 'br', px: br.px, py: br.py, label: 'BR' },
+    { key: 'bl', px: bl.px, py: bl.py, label: 'BL' }
+  ];
+
+  // Center pan handle so user can drag the entire crop region around
+  const centerX = (tl.px + tr.px + br.px + bl.px) / 4;
+  const centerY = (tl.py + tr.py + br.py + bl.py) / 4;
+
+  cropHandlesLayer.innerHTML = `
+    <div
+      data-handle="move"
+      style="left:${centerX}px; top:${centerY}px; cursor:move;"
+      class="crop-handle absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full bg-stone-900/85 border border-white/70 text-[10px] font-bold text-white shadow z-10"
+      title="Drag to move crop area"
+    >
+      Move
+    </div>
+    ${edgeHandles
+      .map(
+        (h) => `
+      <div
+        data-handle="${h.key}"
+        style="left:${h.px}px; top:${h.py}px; cursor:${h.cursor};"
+        class="crop-handle absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white border-2 border-coral shadow z-20"
+        title="Drag edge"
+      ></div>
+    `
+      )
+      .join('')}
+    ${cornerHandles
+      .map(
+        (h) => `
+      <div
+        data-handle="${h.key}"
+        style="left:${h.px}px; top:${h.py}px; cursor:grab;"
+        class="crop-handle absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-coral border-[3px] border-white shadow-lg flex items-center justify-center text-[9px] font-extrabold text-white z-30"
+        title="Drag ${h.label} corner freely"
+      >
+        ${h.label}
+      </div>
+    `
+      )
+      .join('')}
+  `;
+
+  cropHandlesLayer.querySelectorAll('.crop-handle').forEach((el) => {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      activeDragHandle = el.dataset.handle;
+      dragStartNorm = clientToNorm(e.clientX, e.clientY);
+      dragStartQuad = cloneQuad(item.quad);
+    });
+  });
+}
+
+window.addEventListener('pointermove', (e) => {
+  if (!activeDragHandle || !editingScanId) return;
+  const item = scanPages.find((p) => p.id === editingScanId);
+  if (!item) return;
+  updateQuadFromClientPoint(item, e.clientX, e.clientY);
+  renderCropOverlay();
+});
+
+window.addEventListener('pointerup', () => {
+  activeDragHandle = null;
+  dragStartNorm = null;
+  dragStartQuad = null;
+});
+
+window.addEventListener('resize', () => {
+  if (editingScanId && !cropEditorBox.classList.contains('hidden')) {
+    renderCropOverlay();
+  }
+});
+
+// Scan Grid Management
+function moveScan(idx, delta) {
+  const target = idx + delta;
+  if (target < 0 || target >= scanPages.length) return;
+  const temp = scanPages[idx];
+  scanPages[idx] = scanPages[target];
+  scanPages[target] = temp;
+  renderScanGrid();
+}
+
+function rotateScan(idx) {
+  if (!scanPages[idx]) return;
+  scanPages[idx].rotation = (scanPages[idx].rotation + 90) % 360;
+  renderScanGrid();
+}
+
+function removeScan(id) {
+  const item = scanPages.find((p) => p.id === id);
+  if (item?.url) URL.revokeObjectURL(item.url);
+  scanPages = scanPages.filter((p) => p.id !== id);
+  if (editingScanId === id) {
+    editingScanId = null;
+    activeDragHandle = null;
+    dragStartNorm = null;
+    dragStartQuad = null;
+    cropEditorBox.classList.add('hidden');
+  }
+  renderScanGrid();
+}
+
+function renderScanGrid() {
+  scanCountLabel.textContent = `${scanPages.length} ${scanPages.length === 1 ? 'page' : 'pages'}`;
+  scanDropEmpty.classList.toggle('hidden', scanPages.length > 0 || !cameraViewBox.classList.contains('hidden'));
+
+  const cssFilter = getCssFilterForScan();
+
+  scanPagesGrid.innerHTML = scanPages
+    .map(
+      (item, idx) => `
+      <div class="bg-stone-50 border border-stone-200/90 rounded-2xl p-3 flex flex-col justify-between gap-2.5">
+        <div class="relative bg-white rounded-xl border border-stone-200/70 h-44 flex items-center justify-center overflow-hidden p-2">
+          <span class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md bg-stone-900/80 text-white text-[10px] font-bold">
+            Page ${idx + 1}
+          </span>
+          <img
+            src="${item.url}"
+            alt="${escapeHtml(item.name)}"
+            style="transform: rotate(${item.rotation}deg); filter: ${cssFilter};"
+            class="max-h-full max-w-full object-contain transition-transform duration-200"
+          />
+        </div>
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-stone-900 truncate">${escapeHtml(item.name)}</p>
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1">
+              <button type="button" data-scan-crop="${item.id}" class="scan-crop-btn px-2.5 py-1.5 rounded-lg bg-coral-light text-coral hover:bg-coral hover:text-white text-[11px] font-bold transition" title="Free edit corners & edges">
+                Free Crop
+              </button>
+              <button type="button" data-scan-left="${idx}" ${idx === 0 ? 'disabled' : ''} class="scan-left-btn p-1.5 rounded-lg bg-white border border-stone-200 text-stone-600 hover:text-coral disabled:opacity-30" title="Move earlier">
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-scan-right="${idx}" ${idx === scanPages.length - 1 ? 'disabled' : ''} class="scan-right-btn p-1.5 rounded-lg bg-white border border-stone-200 text-stone-600 hover:text-coral disabled:opacity-30" title="Move later">
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-scan-rot="${idx}" class="scan-rot-btn p-1.5 rounded-lg bg-white border border-stone-200 text-stone-600 hover:text-coral" title="Rotate 90°">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <button type="button" data-scan-del="${item.id}" class="scan-del-btn p-1.5 rounded-lg bg-white border border-stone-200 text-stone-500 hover:text-red-600" title="Remove">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+
+  scanPagesGrid.querySelectorAll('.scan-crop-btn').forEach((b) => {
+    b.addEventListener('click', () => openCropEditor(b.dataset.scanCrop));
+  });
+  scanPagesGrid.querySelectorAll('.scan-left-btn').forEach((b) => {
+    b.addEventListener('click', () => moveScan(Number(b.dataset.scanLeft), -1));
+  });
+  scanPagesGrid.querySelectorAll('.scan-right-btn').forEach((b) => {
+    b.addEventListener('click', () => moveScan(Number(b.dataset.scanRight), 1));
+  });
+  scanPagesGrid.querySelectorAll('.scan-rot-btn').forEach((b) => {
+    b.addEventListener('click', () => rotateScan(Number(b.dataset.scanRot)));
+  });
+  scanPagesGrid.querySelectorAll('.scan-del-btn').forEach((b) => {
+    b.addEventListener('click', () => removeScan(b.dataset.scanDel));
+  });
+
+  refreshIcons();
+}
+
+// Homography solver mapping unit square [0..1] -> source quad [tl, tr, br, bl]
+function computeHomography(srcPts, dstPts) {
+  const A = [];
+  const b = [];
+  for (let i = 0; i < 4; i++) {
+    const sx = srcPts[i].x;
+    const sy = srcPts[i].y;
+    const dx = dstPts[i].x;
+    const dy = dstPts[i].y;
+    A.push([sx, sy, 1, 0, 0, 0, -dx * sx, -dx * sy]);
+    b.push(dx);
+    A.push([0, 0, 0, sx, sy, 1, -dy * sx, -dy * sy]);
+    b.push(dy);
+  }
+
+  const n = 8;
+  for (let col = 0; col < n; col++) {
+    let pivot = col;
+    for (let row = col + 1; row < n; row++) {
+      if (Math.abs(A[row][col]) > Math.abs(A[pivot][col])) pivot = row;
+    }
+    [A[col], A[pivot]] = [A[pivot], A[col]];
+    [b[col], b[pivot]] = [b[pivot], b[col]];
+
+    const div = A[col][col] || 1e-12;
+    for (let j = col; j < n; j++) A[col][j] /= div;
+    b[col] /= div;
+
+    for (let r = 0; r < n; r++) {
+      if (r === col) continue;
+      const factor = A[r][col];
+      for (let j = col; j < n; j++) A[r][j] -= factor * A[col][j];
+      b[r] -= factor * b[col];
+    }
+  }
+
+  return [b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], 1];
+}
+
+function applyHomography(H, x, y) {
+  const w = H[6] * x + H[7] * y + H[8] || 1e-12;
+  return {
+    x: (H[0] * x + H[1] * y + H[2]) / w,
+    y: (H[3] * x + H[4] * y + H[5]) / w
+  };
+}
+
+// Perspective-warp 4-corner free crop + scan filter + rotation into JPEG bytes
+async function renderProcessedScanJpegBytes(item, filterMode) {
+  const img = new Image();
+  img.src = item.url;
+  await new Promise((res, rej) => {
+    img.onload = res;
+    img.onerror = rej;
+  });
+
+  const srcW = img.naturalWidth || 800;
+  const srcH = img.naturalHeight || 1000;
+
+  const srcCanvas = document.createElement('canvas');
+  srcCanvas.width = srcW;
+  srcCanvas.height = srcH;
+  const srcCtx = srcCanvas.getContext('2d');
+  srcCtx.drawImage(img, 0, 0, srcW, srcH);
+  const srcData = srcCtx.getImageData(0, 0, srcW, srcH).data;
+
+  const [tl, tr, br, bl] = item.quad || fullImageQuad();
+  const qPts = [
+    { x: tl.x * srcW, y: tl.y * srcH },
+    { x: tr.x * srcW, y: tr.y * srcH },
+    { x: br.x * srcW, y: br.y * srcH },
+    { x: bl.x * srcW, y: bl.y * srcH }
+  ];
+
+  const topLen = Math.hypot(qPts[1].x - qPts[0].x, qPts[1].y - qPts[0].y);
+  const botLen = Math.hypot(qPts[2].x - qPts[3].x, qPts[2].y - qPts[3].y);
+  const leftLen = Math.hypot(qPts[3].x - qPts[0].x, qPts[3].y - qPts[0].y);
+  const rightLen = Math.hypot(qPts[2].x - qPts[1].x, qPts[2].y - qPts[1].y);
+
+  let outW = Math.max(150, Math.round(Math.max(topLen, botLen)));
+  let outH = Math.max(150, Math.round(Math.max(leftLen, rightLen)));
+
+  const maxDim = 1800;
+  const downScale = Math.min(1, maxDim / Math.max(outW, outH));
+  outW = Math.max(120, Math.round(outW * downScale));
+  outH = Math.max(120, Math.round(outH * downScale));
+
+  const dstQuad = [
+    { x: 0, y: 0 },
+    { x: outW, y: 0 },
+    { x: outW, y: outH },
+    { x: 0, y: outH }
+  ];
+
+  const H = computeHomography(dstQuad, qPts);
+
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = outW;
+  outCanvas.height = outH;
+  const outCtx = outCanvas.getContext('2d');
+  const outImg = outCtx.createImageData(outW, outH);
+  const outData = outImg.data;
+
+  for (let y = 0; y < outH; y++) {
+    for (let x = 0; x < outW; x++) {
+      const sp = applyHomography(H, x, y);
+      const sx = Math.max(0, Math.min(srcW - 1, Math.round(sp.x)));
+      const sy = Math.max(0, Math.min(srcH - 1, Math.round(sp.y)));
+      const sIdx = (sy * srcW + sx) * 4;
+      const dIdx = (y * outW + x) * 4;
+
+      let r = srcData[sIdx];
+      let g = srcData[sIdx + 1];
+      let b = srcData[sIdx + 2];
+
+      if (filterMode === 'magic') {
+        const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+        const boosted = Math.min(255, Math.max(0, ((gray - 128) * 1.55 + 128) * 1.08));
+        r = g = b = boosted;
+      } else if (filterMode === 'contrast') {
+        r = Math.min(255, Math.max(0, (r - 128) * 1.35 + 128));
+        g = Math.min(255, Math.max(0, (g - 128) * 1.35 + 128));
+        b = Math.min(255, Math.max(0, (b - 128) * 1.35 + 128));
+      }
+
+      outData[dIdx] = r;
+      outData[dIdx + 1] = g;
+      outData[dIdx + 2] = b;
+      outData[dIdx + 3] = 255;
+    }
+  }
+
+  outCtx.putImageData(outImg, 0, 0);
+
+  const rot = item.rotation % 360;
+  if (rot === 0) {
+    const blob = await new Promise((resolve) => outCanvas.toBlob(resolve, 'image/jpeg', 0.92));
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), width: outW, height: outH };
+  }
+
+  const swap = rot === 90 || rot === 270;
+  const rotCanvas = document.createElement('canvas');
+  rotCanvas.width = swap ? outH : outW;
+  rotCanvas.height = swap ? outW : outH;
+  const rCtx = rotCanvas.getContext('2d');
+  rCtx.translate(rotCanvas.width / 2, rotCanvas.height / 2);
+  rCtx.rotate((rot * Math.PI) / 180);
+  rCtx.drawImage(outCanvas, -outW / 2, -outH / 2);
+
+  const blob = await new Promise((resolve) => rotCanvas.toBlob(resolve, 'image/jpeg', 0.92));
+  return {
+    bytes: new Uint8Array(await blob.arrayBuffer()),
+    width: rotCanvas.width,
+    height: rotCanvas.height
+  };
+}
+
+function toWinAnsiSafe(str) {
+  return String(str || '')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/\u2022/g, '*')
+    .replace(/\u2026/g, '...')
+    .replace(/\u00A0/g, ' ')
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, '?');
+}
+
+function wrapTextToWidth(text, font, fontSize, maxWidth) {
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  if (!words.length) return [''];
+
+  const lines = [];
+  let current = '';
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (font.widthOfTextAtSize(candidate, fontSize) <= maxWidth) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      if (font.widthOfTextAtSize(word, fontSize) > maxWidth) {
+        let chunk = '';
+        for (const ch of word) {
+          if (font.widthOfTextAtSize(chunk + ch, fontSize) <= maxWidth) {
+            chunk += ch;
+          } else {
+            if (chunk) lines.push(chunk);
+            chunk = ch;
+          }
+        }
+        current = chunk;
+      } else {
+        current = word;
+      }
+    }
+  }
+
+  if (current) lines.push(current);
+  return lines;
+}
+
+function getPageDimensions(sizeCode, orient) {
+  const sizes = {
+    A4: [595.28, 841.89],
+    LETTER: [612, 792],
+    LEGAL: [612, 1008]
+  };
+  let [w, h] = sizes[sizeCode] || sizes.A4;
+  if (orient === 'landscape' && w < h) [w, h] = [h, w];
+  else if (orient === 'portrait' && w > h) [w, h] = [h, w];
+  return { pageWidth: w, pageHeight: h };
+}
+
+function parseBodyBlocks(rawText) {
+  const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+  const blocks = [];
+  let paraBuf = [];
+
+  const flushPara = () => {
+    const joined = paraBuf.join(' ').trim();
+    if (joined) blocks.push({ type: 'p', text: joined });
+    paraBuf = [];
+  };
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      flushPara();
+      continue;
+    }
+
+    const headingMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+    if (headingMatch) {
+      flushPara();
+      blocks.push({
+        type: headingMatch[1].length === 1 ? 'h1' : 'h2',
+        text: headingMatch[2].trim()
+      });
+      continue;
+    }
+
+    const bulletMatch = trimmed.match(/^(?:[•\-*]|\d+[.)])\s+(.+)$/);
+    if (bulletMatch) {
+      flushPara();
+      blocks.push({
+        type: 'li',
+        text: bulletMatch[1].trim()
+      });
+      continue;
+    }
+
+    paraBuf.push(trimmed);
+  }
+
+  flushPara();
+  return blocks;
+}
+
+createPdfBtn.addEventListener('click', async () => {
+  if (isBusy) return;
+
+  const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+  const pageMode = pageSizeSelect.value;
+  const margin = Number(marginSelect.value) || 0;
+
+  if (activeMode === 'scan') {
+    if (!scanPages.length) {
+      showAlert('Please take a photo or select at least one image in Camera Document Scan mode.');
+      return;
+    }
+
+    stopCameraStream();
+    hideAlert();
+    isBusy = true;
+    createPdfBtn.disabled = true;
+    const origHtml = createPdfBtn.innerHTML;
+    createPdfBtn.innerHTML = '<span>Building Borderless PDF...</span>';
+
+    try {
+      const pdfDoc = await PDFDocument.create();
+      const regularFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+      for (const item of scanPages) {
+        const rendered = await renderProcessedScanJpegBytes(item, scanFilter);
+        const embedded = await pdfDoc.embedJpg(rendered.bytes);
+
+        let pageWidth;
+        let pageHeight;
+
+        if (pageMode === 'FIT') {
+          pageWidth = Math.max(144, rendered.width + margin * 2);
+          pageHeight = Math.max(144, rendered.height + margin * 2);
+        } else {
+          const dims = getPageDimensions(pageMode, orientation);
+          pageWidth = dims.pageWidth;
+          pageHeight = dims.pageHeight;
+        }
+
+        const page = pdfDoc.addPage([pageWidth, pageHeight]);
+
+        if (margin === 0 && pageMode === 'FIT') {
+          page.drawImage(embedded, {
+            x: 0,
+            y: 0,
+            width: pageWidth,
+            height: pageHeight
+          });
+        } else {
+          const bottomReserve = pageNumbersCheck.checked ? margin + 18 : margin;
+          const availW = Math.max(40, pageWidth - margin * 2);
+          const availH = Math.max(40, pageHeight - margin - bottomReserve);
+          const scale = Math.min(availW / embedded.width, availH / embedded.height);
+          const drawW = embedded.width * scale;
+          const drawH = embedded.height * scale;
+          const x = margin + (availW - drawW) / 2;
+          const y = bottomReserve + (availH - drawH) / 2;
+
+          page.drawImage(embedded, { x, y, width: drawW, height: drawH });
+        }
+      }
+
+      if (pageNumbersCheck.checked) {
+        const pages = pdfDoc.getPages();
+        const total = pages.length;
+        for (let i = 0; i < total; i++) {
+          const p = pages[i];
+          const { width: pw } = p.getSize();
+          const label = `Page ${i + 1} of ${total}`;
+          const w = regularFont.widthOfTextAtSize(label, 9);
+          p.drawText(label, {
+            x: (pw - w) / 2,
+            y: 16,
+            size: 9,
+            font: regularFont,
+            color: rgb(0.45, 0.43, 0.41)
+          });
+        }
+      }
+
+      const pdfBytes = await pdfDoc.save();
+      const rawName = (outputFilenameInput.value || '').trim() || 'assignment-scan';
+      const cleanName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
+      downloadBlob(pdfBytes, cleanName);
+      showAlert(`Created "${cleanName}" with ${scanPages.length} free-cropped page(s) and zero border.`, 'success');
+    } catch (err) {
+      console.error(err);
+      showAlert('Failed to generate scanned PDF. Please try again.');
+    } finally {
+      isBusy = false;
+      createPdfBtn.disabled = false;
+      createPdfBtn.innerHTML = origHtml;
+      refreshIcons();
+    }
+    return;
+  }
+
+  const titleText = (docTitleInput.value || '').trim();
+  const bodyText = (docBodyTextarea.value || '').trim();
+
+  if (!titleText && !bodyText) {
+    showAlert('Please enter a title or some body text before creating a PDF.');
+    return;
+  }
+
+  hideAlert();
+  isBusy = true;
+  createPdfBtn.disabled = true;
+  const origHtml = createPdfBtn.innerHTML;
+  createPdfBtn.innerHTML = '<span>Generating PDF...</span>';
+
+  try {
+    const pdfDoc = await PDFDocument.create();
+    const regularFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+    const { pageWidth, pageHeight } = getPageDimensions(
+      pageMode === 'FIT' ? 'A4' : pageMode,
+      orientation
+    );
+    const effectiveMargin = Math.max(24, margin);
+    const baseSize = Number(fontSizeInput.value) || 12;
+    const contentWidth = pageWidth - effectiveMargin * 2;
+    const bottomLimit = effectiveMargin + 24;
+
+    let page = pdfDoc.addPage([pageWidth, pageHeight]);
+    let cursorY = pageHeight - effectiveMargin;
+
+    function ensureSpace(needed) {
+      if (cursorY - needed < bottomLimit) {
+        page = pdfDoc.addPage([pageWidth, pageHeight]);
+        cursorY = pageHeight - effectiveMargin;
+      }
+    }
+
+    if (titleText) {
+      const titleSize = baseSize + 8;
+      const titleLineHeight = titleSize * 1.3;
+      const titleLines = wrapTextToWidth(toWinAnsiSafe(titleText), boldFont, titleSize, contentWidth);
+
+      for (const line of titleLines) {
+        ensureSpace(titleLineHeight);
+        page.drawText(line, {
+          x: effectiveMargin,
+          y: cursorY - titleSize,
+          size: titleSize,
+          font: boldFont,
+          color: rgb(0.11, 0.1, 0.09)
+        });
+        cursorY -= titleLineHeight;
+      }
+
+      cursorY -= 6;
+      ensureSpace(10);
+      page.drawLine({
+        start: { x: effectiveMargin, y: cursorY },
+        end: { x: pageWidth - effectiveMargin, y: cursorY },
+        thickness: 1,
+        color: rgb(1, 0.42, 0.29)
+      });
+      cursorY -= baseSize * 0.9;
+    }
+
+    const blocks = parseBodyBlocks(bodyText);
+    for (const block of blocks) {
+      if (block.type === 'h1' || block.type === 'h2') {
+        const hSize = block.type === 'h1' ? baseSize + 5 : baseSize + 2.5;
+        const hLine = hSize * 1.35;
+        const lines = wrapTextToWidth(toWinAnsiSafe(block.text), boldFont, hSize, contentWidth);
+
+        cursorY -= baseSize * 0.4;
+        for (const line of lines) {
+          ensureSpace(hLine);
+          page.drawText(line, {
+            x: effectiveMargin,
+            y: cursorY - hSize,
+            size: hSize,
+            font: boldFont,
+            color: rgb(0.12, 0.11, 0.1)
+          });
+          cursorY -= hLine;
+        }
+        cursorY -= baseSize * 0.3;
+      } else if (block.type === 'li') {
+        const lineHeight = baseSize * 1.45;
+        const indent = 18;
+        const lines = wrapTextToWidth(toWinAnsiSafe(block.text), regularFont, baseSize, contentWidth - indent);
+
+        lines.forEach((line, idx) => {
+          ensureSpace(lineHeight);
+          if (idx === 0) {
+            page.drawText('*', {
+              x: effectiveMargin + 2,
+              y: cursorY - baseSize,
+              size: baseSize,
+              font: boldFont,
+              color: rgb(1, 0.42, 0.29)
+            });
+          }
+          page.drawText(line, {
+            x: effectiveMargin + indent,
+            y: cursorY - baseSize,
+            size: baseSize,
+            font: regularFont,
+            color: rgb(0.2, 0.19, 0.18)
+          });
+          cursorY -= lineHeight;
+        });
+        cursorY -= baseSize * 0.25;
+      } else {
+        const lineHeight = baseSize * 1.5;
+        const lines = wrapTextToWidth(toWinAnsiSafe(block.text), regularFont, baseSize, contentWidth);
+
+        for (const line of lines) {
+          ensureSpace(lineHeight);
+          page.drawText(line, {
+            x: effectiveMargin,
+            y: cursorY - baseSize,
+            size: baseSize,
+            font: regularFont,
+            color: rgb(0.2, 0.19, 0.18)
+          });
+          cursorY -= lineHeight;
+        }
+        cursorY -= baseSize * 0.6;
+      }
+    }
+
+    if (pageNumbersCheck.checked) {
+      const pages = pdfDoc.getPages();
+      const total = pages.length;
+      for (let i = 0; i < total; i++) {
+        const p = pages[i];
+        const { width: w } = p.getSize();
+        const label = `Page ${i + 1} of ${total}`;
+        const labelWidth = regularFont.widthOfTextAtSize(label, 9);
+        p.drawText(label, {
+          x: (w - labelWidth) / 2,
+          y: 22,
+          size: 9,
+          font: regularFont,
+          color: rgb(0.45, 0.43, 0.41)
+        });
+      }
+    }
+
+    const pdfBytes = await pdfDoc.save();
+    const rawName = (outputFilenameInput.value || '').trim() || 'assignment-scan';
+    const cleanName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
+
+    downloadBlob(pdfBytes, cleanName);
+    showAlert(`Created and downloaded "${cleanName}" (${pdfDoc.getPageCount()} page(s)).`, 'success');
+  } catch (err) {
+    console.error(err);
+    showAlert('Failed to generate PDF. Please try again.');
+  } finally {
+    isBusy = false;
+    createPdfBtn.disabled = false;
+    createPdfBtn.innerHTML = origHtml;
+    refreshIcons();
+  }
+});
+
+updateStats();
+syncPageSizeUi();
