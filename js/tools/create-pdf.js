@@ -21,9 +21,14 @@ const openCameraBtn = document.getElementById('openCameraBtn');
 const addScanImagesBtn = document.getElementById('addScanImagesBtn');
 const clearScanImagesBtn = document.getElementById('clearScanImagesBtn');
 const scanFileInput = document.getElementById('scanFileInput');
-const scanDropEmpty = document.getElementById('scanDropEmpty');
 const scanPagesGrid = document.getElementById('scanPagesGrid');
 const scanFilterBtns = document.querySelectorAll('.scan-filter-btn');
+
+// Upload Choice Menu Elements
+const uploadChoiceTriggerBtn = document.getElementById('uploadChoiceTriggerBtn');
+const uploadSourceMenu = document.getElementById('uploadSourceMenu');
+const choiceTakePicBtn = document.getElementById('choiceTakePicBtn');
+const choiceFromStorageBtn = document.getElementById('choiceFromStorageBtn');
 
 // Live Camera Elements
 const cameraViewBox = document.getElementById('cameraViewBox');
@@ -109,18 +114,18 @@ function fullImageQuad() {
 function showAlert(message, type = 'error') {
   statusAlert.classList.remove(
     'hidden',
-    'bg-red-50',
-    'text-red-700',
-    'border-red-200',
-    'bg-emerald-50',
-    'text-emerald-700',
-    'border-emerald-200'
+    'bg-red-950/80',
+    'text-red-200',
+    'border-red-500/40',
+    'bg-emerald-950/80',
+    'text-emerald-200',
+    'border-emerald-500/40'
   );
   statusAlert.classList.add('border');
   if (type === 'error') {
-    statusAlert.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+    statusAlert.classList.add('bg-red-950/80', 'text-red-200', 'border-red-500/40');
   } else {
-    statusAlert.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+    statusAlert.classList.add('bg-emerald-950/80', 'text-emerald-200', 'border-emerald-500/40');
   }
   statusAlert.textContent = message;
 }
@@ -137,6 +142,39 @@ function escapeHtml(str) {
     .replaceAll('"', '&quot;');
 }
 
+// Upload Choice Menu (Camera vs Storage)
+uploadChoiceTriggerBtn?.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  uploadSourceMenu?.classList.toggle('hidden');
+});
+
+choiceTakePicBtn?.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  uploadSourceMenu?.classList.add('hidden');
+  if (activeMode !== 'scan') setMode('scan');
+  if (!isBusy) startCameraStream(cameraFacing);
+});
+
+choiceFromStorageBtn?.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  uploadSourceMenu?.classList.add('hidden');
+  if (!isBusy) {
+    stopCameraStream();
+    scanFileInput.value = '';
+    scanFileInput.click();
+  }
+});
+
+document.addEventListener('click', (e) => {
+  if (uploadSourceMenu && !uploadSourceMenu.classList.contains('hidden')) {
+    const inside = uploadSourceMenu.contains(e.target) || uploadChoiceTriggerBtn?.contains(e.target);
+    if (!inside) uploadSourceMenu.classList.add('hidden');
+  }
+});
+
 // Live Camera Stream Controls
 function stopCameraStream() {
   if (cameraStream) {
@@ -149,8 +187,9 @@ function stopCameraStream() {
 
 async function startCameraStream(facing = cameraFacing) {
   hideAlert();
+  if (activeMode !== 'scan') setMode('scan');
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    showAlert('Camera API is not supported in this browser. Use "Add Images" instead.');
+    showAlert('Camera API is not supported in this browser. Choose "Upload from Storage" instead.');
     return;
   }
 
@@ -171,7 +210,7 @@ async function startCameraStream(facing = cameraFacing) {
     refreshIcons();
   } catch (err) {
     console.error(err);
-    showAlert('Could not access camera. Please allow camera permission or use "Add Images".');
+    showAlert('Could not access camera. Please allow camera permission or upload from storage.');
   }
 }
 
@@ -222,6 +261,7 @@ snapPhotoBtn.addEventListener('click', async (e) => {
     quad: defaultInsetQuad()
   };
 
+  if (activeMode !== 'scan') setMode('scan');
   scanPages.push(entry);
   stopCameraStream();
   renderScanGrid();
@@ -234,16 +274,17 @@ function setMode(mode) {
   hideAlert();
   if (mode === 'text') {
     stopCameraStream();
-    modeTextBtn.className = 'px-5 py-2.5 rounded-xl bg-coral text-white text-xs sm:text-sm font-bold transition flex items-center gap-2';
-    modeScanBtn.className = 'px-5 py-2.5 rounded-xl text-stone-700 hover:bg-stone-100 text-xs sm:text-sm font-bold transition flex items-center gap-2';
+    uploadSourceMenu?.classList.add('hidden');
+    modeTextBtn.className = 'px-3.5 sm:px-4 py-2 rounded-full bg-pdfred text-textmain text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 sm:gap-2';
+    modeScanBtn.className = 'px-3.5 sm:px-4 py-2 rounded-full text-zinc-300 hover:text-textmain hover:bg-white/10 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 sm:gap-2';
     textModePanel.classList.remove('hidden');
     scanModePanel.classList.add('hidden');
     textFontSizeBox.classList.remove('hidden');
     if (pageSizeSelect.value === 'FIT') pageSizeSelect.value = 'A4';
     if (marginSelect.value === '0') marginSelect.value = '54';
   } else {
-    modeScanBtn.className = 'px-5 py-2.5 rounded-xl bg-coral text-white text-xs sm:text-sm font-bold transition flex items-center gap-2';
-    modeTextBtn.className = 'px-5 py-2.5 rounded-xl text-stone-700 hover:bg-stone-100 text-xs sm:text-sm font-bold transition flex items-center gap-2';
+    modeScanBtn.className = 'px-3.5 sm:px-4 py-2 rounded-full bg-pdfred text-textmain text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 sm:gap-2';
+    modeTextBtn.className = 'px-3.5 sm:px-4 py-2 rounded-full text-zinc-300 hover:text-textmain hover:bg-white/10 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 sm:gap-2';
     scanModePanel.classList.remove('hidden');
     textModePanel.classList.add('hidden');
     textFontSizeBox.classList.add('hidden');
@@ -306,11 +347,11 @@ clearEditorBtn.addEventListener('click', () => {
 function setOrientation(mode) {
   orientation = mode;
   if (mode === 'portrait') {
-    orientPortraitBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-coral bg-coral-light text-coral text-xs font-extrabold transition';
-    orientLandscapeBtn.className = 'py-2.5 px-3 rounded-xl border border-stone-200 hover:border-coral text-stone-700 text-xs font-bold transition';
+    orientPortraitBtn.className = 'py-2.5 px-3 rounded-lg border border-pdfred bg-pdfred text-textmain text-xs font-semibold transition';
+    orientLandscapeBtn.className = 'py-2.5 px-3 rounded-lg border border-white/15 bg-bgmain/80 hover:border-pdfred text-zinc-200 text-xs font-semibold transition';
   } else {
-    orientLandscapeBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-coral bg-coral-light text-coral text-xs font-extrabold transition';
-    orientPortraitBtn.className = 'py-2.5 px-3 rounded-xl border border-stone-200 hover:border-coral text-stone-700 text-xs font-bold transition';
+    orientLandscapeBtn.className = 'py-2.5 px-3 rounded-lg border border-pdfred bg-pdfred text-textmain text-xs font-semibold transition';
+    orientPortraitBtn.className = 'py-2.5 px-3 rounded-lg border border-white/15 bg-bgmain/80 hover:border-pdfred text-zinc-200 text-xs font-semibold transition';
   }
 }
 
@@ -322,8 +363,8 @@ function syncFilterButtons() {
   scanFilterBtns.forEach((btn) => {
     const isActive = btn.dataset.scanFilter === scanFilter;
     btn.className = isActive
-      ? 'scan-filter-btn px-3 py-1.5 rounded-xl bg-coral text-white text-xs font-bold transition'
-      : 'scan-filter-btn px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-stone-700 hover:border-coral text-xs font-bold transition';
+      ? 'scan-filter-btn px-3 py-1.5 rounded-lg bg-pdfred text-textmain text-xs font-semibold transition'
+      : 'scan-filter-btn px-3 py-1.5 rounded-lg bg-cardbg border border-borderline text-zinc-200 hover:border-pdfred text-xs font-semibold transition';
   });
   renderScanGrid();
 }
@@ -413,6 +454,10 @@ async function handleScanFiles(files) {
     return;
   }
 
+  if (activeMode !== 'scan') {
+    setMode('scan');
+  }
+
   isBusy = true;
   let firstNewItem = null;
   try {
@@ -472,6 +517,7 @@ function getDisplayedImageRect() {
 async function openCropEditor(scanId) {
   const item = scanPages.find((p) => p.id === scanId);
   if (!item) return;
+  if (activeMode !== 'scan') setMode('scan');
   editingScanId = scanId;
   cropEditorTitle.textContent = `${item.name} — Drag any corner independently, pull edges, or drag inside to move`;
   cropEditorBox.classList.remove('hidden');
@@ -486,7 +532,10 @@ async function openCropEditor(scanId) {
     }
   });
 
-  requestAnimationFrame(() => renderCropOverlay());
+  requestAnimationFrame(() => {
+    renderCropOverlay();
+    cropEditorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
 }
 
 squareCropBtn.addEventListener('click', (e) => {
@@ -628,10 +677,10 @@ function renderCropOverlay() {
   const rightMid = { x: (tr.px + br.px) / 2, y: (tr.py + br.py) / 2 };
 
   cropSvgOverlay.innerHTML = `
-    <path d="${outerPath}" fill="rgba(15, 23, 42, 0.66)" fill-rule="evenodd"></path>
-    <polygon points="${polyPoints}" fill="rgba(255, 107, 74, 0.08)" stroke="#FF6B4A" stroke-width="2.5"></polygon>
-    <line x1="${topMid.x}" y1="${topMid.y}" x2="${botMid.x}" y2="${botMid.y}" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="4 4"></line>
-    <line x1="${leftMid.x}" y1="${leftMid.y}" x2="${rightMid.x}" y2="${rightMid.y}" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="4 4"></line>
+    <path d="${outerPath}" fill="rgba(13, 13, 15, 0.72)" fill-rule="evenodd"></path>
+    <polygon points="${polyPoints}" fill="rgba(229, 37, 42, 0.1)" stroke="#E5252A" stroke-width="2.5"></polygon>
+    <line x1="${topMid.x}" y1="${topMid.y}" x2="${botMid.x}" y2="${botMid.y}" stroke="rgba(244,244,245,0.3)" stroke-width="1" stroke-dasharray="4 4"></line>
+    <line x1="${leftMid.x}" y1="${leftMid.y}" x2="${rightMid.x}" y2="${rightMid.y}" stroke="rgba(244,244,245,0.3)" stroke-width="1" stroke-dasharray="4 4"></line>
   `;
 
   const edgeHandles = [
@@ -642,13 +691,12 @@ function renderCropOverlay() {
   ];
 
   const cornerHandles = [
-    { key: 'tl', px: tl.px, py: tl.py, label: 'TL' },
-    { key: 'tr', px: tr.px, py: tr.py, label: 'TR' },
-    { key: 'br', px: br.px, py: br.py, label: 'BR' },
-    { key: 'bl', px: bl.px, py: bl.py, label: 'BL' }
+    { key: 'tl', px: tl.px, py: tl.py },
+    { key: 'tr', px: tr.px, py: tr.py },
+    { key: 'br', px: br.px, py: br.py },
+    { key: 'bl', px: bl.px, py: bl.py }
   ];
 
-  // Center pan handle so user can drag the entire crop region around
   const centerX = (tl.px + tr.px + br.px + bl.px) / 4;
   const centerY = (tl.py + tr.py + br.py + bl.py) / 4;
 
@@ -656,7 +704,7 @@ function renderCropOverlay() {
     <div
       data-handle="move"
       style="left:${centerX}px; top:${centerY}px; cursor:move;"
-      class="crop-handle absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full bg-stone-900/85 border border-white/70 text-[10px] font-bold text-white shadow z-10"
+      class="crop-handle absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full bg-zinc-900/90 border border-white/60 text-[10px] font-bold text-textmain shadow z-10"
       title="Drag to move crop area"
     >
       Move
@@ -667,7 +715,7 @@ function renderCropOverlay() {
       <div
         data-handle="${h.key}"
         style="left:${h.px}px; top:${h.py}px; cursor:${h.cursor};"
-        class="crop-handle absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white border-2 border-coral shadow z-20"
+        class="crop-handle absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-zinc-950 border-2 border-pdfred shadow z-20"
         title="Drag edge"
       ></div>
     `
@@ -679,11 +727,9 @@ function renderCropOverlay() {
       <div
         data-handle="${h.key}"
         style="left:${h.px}px; top:${h.py}px; cursor:grab;"
-        class="crop-handle absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-coral border-[3px] border-white shadow-lg flex items-center justify-center text-[9px] font-extrabold text-white z-30"
-        title="Drag ${h.label} corner freely"
-      >
-        ${h.label}
-      </div>
+        class="crop-handle absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-pdfred border-[3px] border-white shadow-lg z-30"
+        title="Drag corner freely"
+      ></div>
     `
       )
       .join('')}
@@ -752,16 +798,15 @@ function removeScan(id) {
 
 function renderScanGrid() {
   scanCountLabel.textContent = `${scanPages.length} ${scanPages.length === 1 ? 'page' : 'pages'}`;
-  scanDropEmpty.classList.toggle('hidden', scanPages.length > 0 || !cameraViewBox.classList.contains('hidden'));
 
   const cssFilter = getCssFilterForScan();
 
   scanPagesGrid.innerHTML = scanPages
     .map(
       (item, idx) => `
-      <div class="bg-stone-50 border border-stone-200/90 rounded-2xl p-3 flex flex-col justify-between gap-2.5">
-        <div class="relative bg-white rounded-xl border border-stone-200/70 h-44 flex items-center justify-center overflow-hidden p-2">
-          <span class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md bg-stone-900/80 text-white text-[10px] font-bold">
+      <div class="bg-cardbg/90 border border-white/15 rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between gap-2.5">
+        <div class="relative bg-bgmain rounded-xl border border-white/10 h-36 sm:h-44 flex items-center justify-center overflow-hidden p-2">
+          <span class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md bg-zinc-900/90 border border-white/15 text-textmain text-[10px] font-mono font-bold">
             Page ${idx + 1}
           </span>
           <img
@@ -772,23 +817,23 @@ function renderScanGrid() {
           />
         </div>
         <div class="space-y-2">
-          <p class="text-xs font-bold text-stone-900 truncate">${escapeHtml(item.name)}</p>
+          <p class="text-xs font-semibold text-textmain truncate">${escapeHtml(item.name)}</p>
           <div class="flex items-center justify-between gap-1">
-            <div class="flex items-center gap-1">
-              <button type="button" data-scan-crop="${item.id}" class="scan-crop-btn px-2.5 py-1.5 rounded-lg bg-coral-light text-coral hover:bg-coral hover:text-white text-[11px] font-bold transition" title="Free edit corners & edges">
+            <div class="flex items-center gap-1 flex-wrap">
+              <button type="button" data-scan-crop="${item.id}" class="scan-crop-btn px-2 py-1 rounded-lg bg-pdfred/20 border border-pdfred/40 text-textmain hover:bg-pdfred text-[11px] font-semibold transition" title="Free edit corners & edges">
                 Free Crop
               </button>
-              <button type="button" data-scan-left="${idx}" ${idx === 0 ? 'disabled' : ''} class="scan-left-btn p-1.5 rounded-lg bg-white border border-stone-200 text-stone-600 hover:text-coral disabled:opacity-30" title="Move earlier">
+              <button type="button" data-scan-left="${idx}" ${idx === 0 ? 'disabled' : ''} class="scan-left-btn p-1.5 rounded-lg bg-bgmain border border-white/15 text-zinc-200 hover:border-pdfred disabled:opacity-30" title="Move earlier">
                 <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
               </button>
-              <button type="button" data-scan-right="${idx}" ${idx === scanPages.length - 1 ? 'disabled' : ''} class="scan-right-btn p-1.5 rounded-lg bg-white border border-stone-200 text-stone-600 hover:text-coral disabled:opacity-30" title="Move later">
+              <button type="button" data-scan-right="${idx}" ${idx === scanPages.length - 1 ? 'disabled' : ''} class="scan-right-btn p-1.5 rounded-lg bg-bgmain border border-white/15 text-zinc-200 hover:border-pdfred disabled:opacity-30" title="Move later">
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
               </button>
-              <button type="button" data-scan-rot="${idx}" class="scan-rot-btn p-1.5 rounded-lg bg-white border border-stone-200 text-stone-600 hover:text-coral" title="Rotate 90°">
+              <button type="button" data-scan-rot="${idx}" class="scan-rot-btn p-1.5 rounded-lg bg-bgmain border border-white/15 text-zinc-200 hover:border-pdfred" title="Rotate 90°">
                 <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
               </button>
             </div>
-            <button type="button" data-scan-del="${item.id}" class="scan-del-btn p-1.5 rounded-lg bg-white border border-stone-200 text-stone-500 hover:text-red-600" title="Remove">
+            <button type="button" data-scan-del="${item.id}" class="scan-del-btn p-1.5 rounded-lg bg-bgmain border border-white/15 text-zinc-300 hover:text-pdfred" title="Remove">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
@@ -1235,7 +1280,7 @@ createPdfBtn.addEventListener('click', async () => {
         start: { x: effectiveMargin, y: cursorY },
         end: { x: pageWidth - effectiveMargin, y: cursorY },
         thickness: 1,
-        color: rgb(1, 0.42, 0.29)
+        color: rgb(0.9, 0.15, 0.16)
       });
       cursorY -= baseSize * 0.9;
     }
@@ -1273,7 +1318,7 @@ createPdfBtn.addEventListener('click', async () => {
               y: cursorY - baseSize,
               size: baseSize,
               font: boldFont,
-              color: rgb(1, 0.42, 0.29)
+              color: rgb(0.9, 0.15, 0.16)
             });
           }
           page.drawText(line, {

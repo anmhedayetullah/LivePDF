@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,106 +7,366 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            cream: '#FAF8F5',
-            sand: '#F3EFEA',
-            coral: {
-              DEFAULT: '#FF6B4A',
-              dark: '#E85636',
-              light: '#FFF1ED'
+            bgmain: '#0D0D0F',
+            cardbg: '#18181B',
+            borderline: '#27272A',
+            textmain: '#F4F4F5',
+            pdfred: {
+              DEFAULT: '#E5252A',
+              hover: '#B91C1C'
             }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
           }
         }
       }
     };
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <link rel="stylesheet" href="css/style.css" />
-</head>
-<body class="bg-cream text-stone-800 min-h-screen flex flex-col antialiased selection:bg-coral selection:text-white">
+  <style>
+    html {
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
 
-  <!-- Navbar -->
-  <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-stone-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <a href="index.html" class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-coral text-white flex items-center justify-center shadow-sm">
-          <i data-lucide="file-stack" class="w-5 h-5"></i>
-        </div>
-        <span class="font-bold text-xl tracking-tight text-stone-900">Free<span class="text-coral">PDF</span></span>
+    @keyframes hero3DEnter {
+      0% {
+        opacity: 0;
+        transform: perspective(900px) translate3d(0, 22px, -60px) rotateX(10deg);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg);
+      }
+    }
+
+    body {
+      background-color: #0D0D0F;
+      background-image:
+        radial-gradient(ellipse 65% 45% at 50% 0%, rgba(255, 255, 255, 0.08), transparent 70%),
+        radial-gradient(circle at 18% 24%, rgba(229, 37, 42, 0.09), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.05), transparent 45%);
+      color: #F4F4F5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Liquid Black Glass Surfaces */
+    .liquid-glass {
+      background:
+        radial-gradient(ellipse 60% 120% at 52% 0%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(180deg, rgba(28, 28, 33, 0.84) 0%, rgba(13, 13, 15, 0.92) 100%);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow:
+        0 18px 40px -12px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .liquid-glass-pill {
+      background:
+        radial-gradient(ellipse 55% 140% at 54% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, rgba(30, 30, 35, 0.76) 0%, rgba(13, 13, 15, 0.86) 100%);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 14px 34px -10px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .liquid-glass-pill.is-scrolled {
+      background:
+        radial-gradient(ellipse 55% 140% at 54% 0%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, rgba(34, 34, 40, 0.88) 0%, rgba(14, 14, 17, 0.94) 100%);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .hero-3d-wrap {
+      transform-style: preserve-3d;
+      animation: hero3DEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .panel-3d-wrap {
+      transform-style: preserve-3d;
+      animation: hero3DEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+
+    /* Floating Label Input Box */
+    .freepdf-input-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .freepdf-input-box input {
+      width: 100%;
+      padding: 13px 16px;
+      outline: none;
+      background: rgba(13, 13, 15, 0.65);
+      border-radius: 8px 0 0 8px;
+      color: #F4F4F5;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-right: none;
+      font-size: 0.9rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .freepdf-input-box input:focus {
+      border-color: #E5252A;
+      background-color: rgba(24, 24, 27, 0.9);
+      box-shadow: 0 0 0 3px rgba(229, 37, 42, 0.18);
+    }
+
+    .freepdf-input-box > span {
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 0.68rem;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      transform: translateX(14px) translateY(-7.5px);
+      padding: 0 6px 1px 5px;
+      border-radius: 3px;
+      background: #18181B;
+      letter-spacing: 0.8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #F4F4F5;
+      pointer-events: none;
+    }
+
+    /* Animated Folder Dropzone */
+    .freepdf-folder-container {
+      --transition: 350ms;
+      --folder-W: 112px;
+      --folder-H: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse 65% 95% at 50% 0%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(135deg, #1E1E24 0%, #111115 65%, #0D0D0F 100%);
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      box-shadow:
+        0 18px 40px -12px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      min-height: 230px;
+      width: 100%;
+      cursor: pointer;
+      position: relative;
+      transition: border-color var(--transition) ease, box-shadow var(--transition) ease;
+    }
+
+    .freepdf-folder-container:hover,
+    .freepdf-folder-container.is-dragover {
+      border-color: #E5252A;
+      box-shadow:
+        0 20px 44px -10px rgba(0, 0, 0, 0.92),
+        0 0 0 2px rgba(229, 37, 42, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .freepdf-folder {
+      position: relative;
+      width: var(--folder-W);
+      height: var(--folder-H);
+      margin-top: 6px;
+      margin-bottom: 6px;
+      animation: freepdfFolderFloat 2.6s infinite ease-in-out;
+      transition: transform var(--transition) ease;
+      transform-style: preserve-3d;
+    }
+
+    .freepdf-folder:hover {
+      transform: scale(1.04);
+    }
+
+    .freepdf-folder .front-side,
+    .freepdf-folder .back-side {
+      position: absolute;
+      inset: 0;
+      transition: transform var(--transition);
+      transform-origin: bottom center;
+    }
+
+    .freepdf-folder .back-side::before,
+    .freepdf-folder .back-side::after {
+      content: "";
+      display: block;
+      background-color: #F4F4F5;
+      opacity: 0.24;
+      width: var(--folder-W);
+      height: var(--folder-H);
+      position: absolute;
+      transform-origin: bottom center;
+      border-radius: 12px;
+      transition: transform var(--transition) ease;
+      z-index: 0;
+    }
+
+    .freepdf-folder-container:hover .back-side::before {
+      transform: rotateX(-5deg) skewX(5deg);
+    }
+
+    .freepdf-folder-container:hover .back-side::after {
+      transform: rotateX(-15deg) skewX(12deg);
+    }
+
+    .freepdf-folder .front-side {
+      z-index: 1;
+    }
+
+    .freepdf-folder-container:hover .front-side {
+      transform: rotateX(-38deg) skewX(14deg);
+    }
+
+    .freepdf-folder .tip {
+      background: linear-gradient(135deg, #E5252A, #B91C1C);
+      width: 72px;
+      height: 18px;
+      border-radius: 10px 10px 0 0;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.45);
+      position: absolute;
+      top: -9px;
+      left: 2px;
+      z-index: 2;
+    }
+
+    .freepdf-folder .cover {
+      background: linear-gradient(135deg, #2A2A31 0%, #18181B 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: var(--folder-W);
+      height: var(--folder-H);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
+      border-radius: 10px;
+    }
+
+    @keyframes freepdfFolderFloat {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-3d-wrap,
+      .panel-3d-wrap,
+      .freepdf-folder {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-textmain min-h-screen flex flex-col antialiased selection:bg-pdfred selection:text-textmain font-sans">
+
+  <!-- Liquid Black Glass Pill Navbar -->
+  <header class="sticky top-3 sm:top-4 z-40 px-3 sm:px-6">
+    <div id="glassNavbar" class="liquid-glass-pill max-w-7xl mx-auto rounded-full px-4 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-pdfred inline-block shadow-[0_0_10px_rgba(229,37,42,0.85)]"></span>
+        <span class="font-bold text-base sm:text-lg tracking-tight text-textmain">FreePDF</span>
+        <span class="hidden sm:inline-block font-mono text-[11px] text-zinc-300 border border-white/15 bg-white/[0.05] px-2.5 py-0.5 rounded-full">
+          06 / IMG → PDF
+        </span>
       </a>
-      <a href="index.html" class="text-sm font-medium text-stone-600 hover:text-coral flex items-center gap-1.5 transition">
-        <i data-lucide="arrow-left" class="w-4 h-4"></i>
-        All Tools
+      <a href="index.html" class="text-xs sm:text-sm font-medium text-zinc-200 hover:text-textmain flex items-center gap-1.5 transition shrink-0">
+        <i data-lucide="arrow-left" class="w-4 h-4 text-pdfred"></i>
+        <span>Tool Directory</span>
       </a>
     </div>
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="text-center mb-7">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-coral-light text-coral text-xs font-semibold mb-3 border border-coral/20">
-        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-        100% Client-Side • JPG, PNG &amp; WebP • Custom Page Layout
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="hero-3d-wrap text-center mb-7">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] text-zinc-200 font-mono text-[11px] font-medium mb-3 border border-white/15">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-pdfred"></i>
+        <span>100% Client-Side • JPG, PNG &amp; WebP • Custom Page Layout</span>
       </div>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">Image to PDF Converter</h1>
-      <p class="text-stone-600 mt-1.5 text-sm sm:text-base max-w-2xl mx-auto">
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-textmain tracking-tight">Image to PDF Converter</h1>
+      <p class="text-zinc-300 mt-1.5 sm:mt-2 text-xs sm:text-base max-w-2xl mx-auto leading-relaxed">
         Combine one or more JPG, PNG, or WebP images into a clean, downloadable PDF—reorder pages, rotate images, and choose your page size.
       </p>
     </div>
 
     <!-- Status Alert -->
-    <div id="statusAlert" class="hidden max-w-4xl mx-auto mb-6 p-4 rounded-2xl text-sm font-medium"></div>
+    <div id="statusAlert" class="hidden max-w-4xl mx-auto mb-6 p-4 rounded-xl border border-white/15 liquid-glass text-sm font-medium text-textmain"></div>
 
     <!-- Dropzone -->
-    <div id="dropzone" class="max-w-3xl mx-auto bg-white border-2 border-dashed border-stone-300 rounded-3xl p-10 sm:p-12 text-center cursor-pointer transition hover:border-coral shadow-sm">
+    <div id="dropzone" class="panel-3d-wrap max-w-3xl mx-auto freepdf-folder-container text-center">
       <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple class="hidden" />
-      <div class="w-16 h-16 rounded-2xl bg-coral-light text-coral flex items-center justify-center mx-auto mb-4">
-        <i data-lucide="images" class="w-8 h-8"></i>
+      <div class="freepdf-folder" aria-hidden="true">
+        <div class="front-side">
+          <div class="tip"></div>
+          <div class="cover"></div>
+        </div>
+        <div class="back-side cover"></div>
       </div>
-      <h2 class="text-xl font-bold text-stone-900">Drop your images here</h2>
-      <p class="text-sm text-stone-500 mt-1.5 mb-6">supports JPG, PNG, and WebP • select multiple images at once</p>
-      <button id="selectImagesBtn" type="button" class="px-6 py-3 rounded-2xl bg-coral hover:bg-coral-dark text-white text-sm font-bold transition shadow-md shadow-coral/20 inline-flex items-center gap-2">
+      <h2 class="text-base sm:text-xl font-bold text-textmain">Drop your images here</h2>
+      <p class="text-xs sm:text-sm text-zinc-400">supports JPG, PNG, and WebP • select multiple images at once</p>
+      <button id="selectImagesBtn" type="button" class="mt-2 px-6 py-2.5 sm:py-3 rounded-full bg-pdfred hover:bg-pdfred-hover text-textmain text-xs sm:text-sm font-semibold transition shadow-[0_12px_28px_-8px_rgba(229,37,42,0.55)] inline-flex items-center gap-2">
         <i data-lucide="upload" class="w-4 h-4"></i>
-        Select Images
+        <span>Select Images</span>
       </button>
     </div>
 
     <!-- Workspace -->
-    <div id="workspaceSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div id="workspaceSection" class="panel-3d-wrap hidden grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
       <!-- Left: Page Order & Image Cards (8 cols) -->
-      <div class="lg:col-span-8 bg-white rounded-3xl border border-stone-200/90 p-6 shadow-sm space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-stone-100">
+      <div class="lg:col-span-8 liquid-glass rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-white/10">
           <div>
-            <h2 class="font-bold text-stone-900 text-base">PDF Pages Order</h2>
-            <p id="imageCountLabel" class="text-xs text-stone-500 mt-0.5">0 images selected</p>
+            <h2 class="font-bold text-textmain text-sm sm:text-base">PDF Pages Order</h2>
+            <p id="imageCountLabel" class="font-mono text-xs text-zinc-400 mt-0.5">0 images selected</p>
           </div>
           <div class="flex items-center gap-3">
-            <button id="addMoreBtn" type="button" class="text-xs font-bold text-coral hover:underline">
+            <button id="addMoreBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/15 border border-white/15 text-xs font-semibold text-pdfred transition">
               + Add Images
             </button>
-            <button id="clearAllBtn" type="button" class="text-xs font-semibold text-stone-500 hover:text-red-600 transition">
+            <button id="clearAllBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-pdfred-hover border border-white/15 text-xs font-mono text-zinc-300 hover:text-textmain transition">
               Clear All
             </button>
           </div>
         </div>
 
-        <div id="imageCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+        <div id="imageCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4"></div>
       </div>
 
       <!-- Right: PDF Settings & Export (4 cols) -->
-      <div class="lg:col-span-4 bg-white rounded-3xl border border-stone-200/90 p-6 shadow-sm space-y-5">
-        <h2 class="font-bold text-stone-900 text-base">PDF Settings</h2>
+      <div class="lg:col-span-4 liquid-glass rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <h2 class="font-bold text-textmain text-sm sm:text-base">PDF Settings</h2>
+          <span class="font-mono text-[11px] text-zinc-400">LAYOUT</span>
+        </div>
 
         <!-- Page Size -->
         <div>
-          <label for="pageSizeSelect" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">
+          <label for="pageSizeSelect" class="block font-mono text-xs uppercase tracking-wider text-zinc-300 mb-1.5">
             Page Size
           </label>
-          <select id="pageSizeSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium text-stone-800 focus:outline-none focus:border-coral">
+          <select id="pageSizeSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-bgmain/80 text-sm font-medium text-textmain focus:outline-none focus:border-pdfred">
             <option value="FIT" selected>Fit to Image Size</option>
             <option value="A4">A4 (210 × 297 mm)</option>
             <option value="LETTER">US Letter (8.5 × 11 in)</option>
@@ -115,14 +375,14 @@
 
         <!-- Orientation (for fixed page sizes) -->
         <div id="orientationBox" class="hidden">
-          <label class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">
+          <label class="block font-mono text-xs uppercase tracking-wider text-zinc-300 mb-1.5">
             Orientation
           </label>
           <div class="grid grid-cols-2 gap-2.5">
-            <button id="orientPortraitBtn" type="button" class="py-2 px-3 rounded-xl border-2 border-coral bg-coral-light text-coral text-xs font-extrabold transition">
+            <button id="orientPortraitBtn" type="button" class="py-2 px-3 rounded-xl border border-pdfred bg-pdfred text-textmain text-xs font-semibold transition">
               Portrait
             </button>
-            <button id="orientLandscapeBtn" type="button" class="py-2 px-3 rounded-xl border border-stone-200 hover:border-coral text-stone-700 text-xs font-bold transition">
+            <button id="orientLandscapeBtn" type="button" class="py-2 px-3 rounded-xl border border-white/15 bg-bgmain/80 hover:border-pdfred text-zinc-200 text-xs font-semibold transition">
               Landscape
             </button>
           </div>
@@ -130,10 +390,10 @@
 
         <!-- Margins -->
         <div>
-          <label for="marginSelect" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">
+          <label for="marginSelect" class="block font-mono text-xs uppercase tracking-wider text-zinc-300 mb-1.5">
             Page Margin
           </label>
-          <select id="marginSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium text-stone-800 focus:outline-none focus:border-coral">
+          <select id="marginSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-bgmain/80 text-sm font-medium text-textmain focus:outline-none focus:border-pdfred">
             <option value="0" selected>None (Full Bleed)</option>
             <option value="18">Small (0.25 in)</option>
             <option value="36">Medium (0.5 in)</option>
@@ -142,19 +402,19 @@
         </div>
 
         <!-- Output Filename -->
-        <div class="pt-2 border-t border-stone-100">
-          <label for="outputFilename" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">
-            Output Filename
-          </label>
-          <div class="flex items-center">
-            <input id="outputFilename" type="text" value="freepdf-images" class="w-full px-3.5 py-2.5 rounded-l-xl border border-stone-300 text-sm focus:outline-none focus:border-coral" />
-            <span class="px-3 py-2.5 bg-stone-100 border border-l-0 border-stone-300 rounded-r-xl text-sm text-stone-500">.pdf</span>
+        <div class="pt-3 border-t border-white/10">
+          <div class="flex items-stretch">
+            <div class="freepdf-input-box flex-1">
+              <input id="outputFilename" type="text" value="freepdf-images" />
+              <span>Output Filename :</span>
+            </div>
+            <span class="px-3.5 flex items-center bg-bgmain/90 border border-white/15 rounded-r-[8px] font-mono text-xs text-zinc-300">.pdf</span>
           </div>
         </div>
 
         <!-- Generate Button -->
-        <button id="generatePdfBtn" type="button" class="w-full py-3.5 rounded-2xl bg-coral hover:bg-coral-dark text-white font-bold text-base transition shadow-md shadow-coral/20 flex items-center justify-center gap-2">
-          <i data-lucide="file-down" class="w-5 h-5"></i>
+        <button id="generatePdfBtn" type="button" class="w-full py-3.5 rounded-full bg-pdfred hover:bg-pdfred-hover text-textmain font-semibold text-sm transition shadow-[0_12px_28px_-8px_rgba(229,37,42,0.55),inset_0_1px_0_rgba(255,255,255,0.28)] flex items-center justify-center gap-2">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
           <span>Convert to PDF</span>
         </button>
       </div>
@@ -162,6 +422,12 @@
     </div>
   </main>
 
+  <script>
+    const glassNavbar = document.getElementById('glassNavbar');
+    window.addEventListener('scroll', () => {
+      glassNavbar?.classList.toggle('is-scrolled', window.scrollY > 12);
+    }, { passive: true });
+  </script>
   <script type="module" src="js/tools/image-to-pdf.js"></script>
 </body>
 </html>
