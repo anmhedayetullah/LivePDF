@@ -900,7 +900,7 @@ saveSignedPdfBtn.addEventListener('click', async () => {
     }
 
     const signedBytes = await pdfDoc.save();
-    const rawName = outputFilenameInput.value.trim() || 'freepdf-signed';
+    const rawName = outputFilenameInput.value.trim() || 'Live PDF-signed';
     const cleanName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
 
     downloadBlob(signedBytes, cleanName);

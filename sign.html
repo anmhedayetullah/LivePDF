@@ -1,21 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23E5252A'/%3E%3Cg fill='none' stroke='%23F4F4F5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.5 7.5h7a2 2 0 0 1 2 2v7'/%3E%3Cpath d='M10 10.5h7a2 2 0 0 1 2 2v7'/%3E%3Crect x='7.5' y='13.5' width='9' height='9' rx='1.5'/%3E%3C/g%3E%3C/svg%3E" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign PDF — FreePDF</title>
+  <title>Sign PDF — Live PDF</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            cream: '#FAF8F5',
-            coral: {
-              DEFAULT: '#FF6B4A',
-              dark: '#E85636',
-              light: '#FFF1ED'
+            bgmain: '#0D0D0F',
+            cardbg: '#18181B',
+            borderline: '#27272A',
+            textmain: '#F4F4F5',
+            pdfred: {
+              DEFAULT: '#E5252A',
+              hover: '#B91C1C'
             }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
           }
         }
       }
@@ -23,139 +31,398 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Pacifico&family=Sacramento&family=Satisfy&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Pacifico&family=Sacramento&family=Satisfy&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="stylesheet" href="css/style.css" />
-</head>
-<body class="bg-cream text-stone-800 min-h-screen flex flex-col">
+  <style>
+    html {
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
 
-  <!-- Header -->
-  <header class="bg-cream/90 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <a href="index.html" class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-coral text-white flex items-center justify-center shadow-sm">
-          <i data-lucide="file-stack" class="w-5 h-5"></i>
-        </div>
-        <span class="font-bold text-xl tracking-tight text-stone-900">Free<span class="text-coral">PDF</span></span>
+    @keyframes hero3DEnter {
+      0% {
+        opacity: 0;
+        transform: perspective(900px) translate3d(0, 22px, -60px) rotateX(10deg);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg);
+      }
+    }
+
+    body {
+      background-color: #0D0D0F;
+      background-image:
+        radial-gradient(ellipse 65% 45% at 50% 0%, rgba(255, 255, 255, 0.08), transparent 70%),
+        radial-gradient(circle at 18% 24%, rgba(229, 37, 42, 0.09), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.05), transparent 45%);
+      color: #F4F4F5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Liquid Black Glass Surfaces */
+    .liquid-glass {
+      background:
+        radial-gradient(ellipse 60% 120% at 52% 0%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(180deg, rgba(28, 28, 33, 0.84) 0%, rgba(13, 13, 15, 0.92) 100%);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow:
+        0 18px 40px -12px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .liquid-glass-pill {
+      background:
+        radial-gradient(ellipse 55% 140% at 54% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, rgba(30, 30, 35, 0.76) 0%, rgba(13, 13, 15, 0.86) 100%);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 14px 34px -10px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .liquid-glass-pill.is-scrolled {
+      background:
+        radial-gradient(ellipse 55% 140% at 54% 0%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, rgba(34, 34, 40, 0.88) 0%, rgba(14, 14, 17, 0.94) 100%);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .hero-3d-wrap {
+      transform-style: preserve-3d;
+      animation: hero3DEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .panel-3d-wrap {
+      transform-style: preserve-3d;
+      animation: hero3DEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+
+    /* Floating Label Input Box */
+    .Live PDF-input-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .Live PDF-input-box input {
+      width: 100%;
+      padding: 12px 16px;
+      outline: none;
+      background: rgba(13, 13, 15, 0.72);
+      border-radius: 10px;
+      color: #F4F4F5;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.9rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .Live PDF-input-box.has-suffix input {
+      border-radius: 8px 0 0 8px;
+      border-right: none;
+    }
+
+    .Live PDF-input-box input:focus {
+      border-color: #E5252A;
+      background-color: rgba(24, 24, 27, 0.92);
+      box-shadow: 0 0 0 3px rgba(229, 37, 42, 0.18);
+    }
+
+    .Live PDF-input-box > span {
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 0.68rem;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      transform: translateX(14px) translateY(-7.5px);
+      padding: 0 6px 1px 5px;
+      border-radius: 3px;
+      background: #18181B;
+      letter-spacing: 0.8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #F4F4F5;
+      pointer-events: none;
+    }
+
+    /* Animated Folder Dropzone */
+    .Live PDF-folder-container {
+      --transition: 350ms;
+      --folder-W: 112px;
+      --folder-H: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 18px 20px;
+      background:
+        radial-gradient(ellipse 65% 95% at 50% 0%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(135deg, #1E1E24 0%, #111115 65%, #0D0D0F 100%);
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      box-shadow:
+        0 18px 40px -12px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      min-height: 220px;
+      width: 100%;
+      cursor: pointer;
+      position: relative;
+      transition: border-color var(--transition) ease, box-shadow var(--transition) ease;
+    }
+
+    .Live PDF-folder-container:hover,
+    .Live PDF-folder-container.is-dragover {
+      border-color: #E5252A;
+      box-shadow:
+        0 20px 44px -10px rgba(0, 0, 0, 0.92),
+        0 0 0 2px rgba(229, 37, 42, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .Live PDF-folder {
+      position: relative;
+      width: var(--folder-W);
+      height: var(--folder-H);
+      margin-top: 6px;
+      margin-bottom: 6px;
+      animation: Live PDFFolderFloat 2.6s infinite ease-in-out;
+      transition: transform var(--transition) ease;
+      transform-style: preserve-3d;
+    }
+
+    .Live PDF-folder:hover {
+      transform: scale(1.04);
+    }
+
+    .Live PDF-folder .front-side,
+    .Live PDF-folder .back-side {
+      position: absolute;
+      inset: 0;
+      transition: transform var(--transition);
+      transform-origin: bottom center;
+    }
+
+    .Live PDF-folder .back-side::before,
+    .Live PDF-folder .back-side::after {
+      content: "";
+      display: block;
+      background-color: #F4F4F5;
+      opacity: 0.24;
+      width: var(--folder-W);
+      height: var(--folder-H);
+      position: absolute;
+      transform-origin: bottom center;
+      border-radius: 12px;
+      transition: transform var(--transition) ease;
+      z-index: 0;
+    }
+
+    .Live PDF-folder-container:hover .back-side::before {
+      transform: rotateX(-5deg) skewX(5deg);
+    }
+
+    .Live PDF-folder-container:hover .back-side::after {
+      transform: rotateX(-15deg) skewX(12deg);
+    }
+
+    .Live PDF-folder .front-side {
+      z-index: 1;
+    }
+
+    .Live PDF-folder-container:hover .front-side {
+      transform: rotateX(-38deg) skewX(14deg);
+    }
+
+    .Live PDF-folder .tip {
+      background: linear-gradient(135deg, #E5252A, #B91C1C);
+      width: 72px;
+      height: 18px;
+      border-radius: 10px 10px 0 0;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.45);
+      position: absolute;
+      top: -9px;
+      left: 2px;
+      z-index: 2;
+    }
+
+    .Live PDF-folder .cover {
+      background: linear-gradient(135deg, #2A2A31 0%, #18181B 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: var(--folder-W);
+      height: var(--folder-H);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
+      border-radius: 10px;
+    }
+
+    @keyframes Live PDFFolderFloat {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-3d-wrap,
+      .panel-3d-wrap,
+      .Live PDF-folder {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-textmain min-h-screen flex flex-col antialiased selection:bg-pdfred selection:text-textmain font-sans">
+
+  <!-- Liquid Black Glass Pill Navbar -->
+  <header class="sticky top-3 sm:top-4 z-40 px-3 sm:px-6">
+    <div id="glassNavbar" class="liquid-glass-pill max-w-7xl mx-auto rounded-full px-4 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-pdfred inline-block shadow-[0_0_10px_rgba(229,37,42,0.85)]"></span>
+        <span class="font-bold text-base sm:text-lg tracking-tight text-textmain">Live PDF</span>
+        <span class="hidden sm:inline-block font-mono text-[11px] text-zinc-300 border border-white/15 bg-white/[0.05] px-2.5 py-0.5 rounded-full">
+          14 / SIGN PDF
+        </span>
       </a>
-      <a href="index.html" class="text-sm font-medium text-stone-600 hover:text-coral flex items-center gap-1.5">
-        <i data-lucide="arrow-left" class="w-4 h-4"></i>
-        All Tools
+      <a href="index.html" class="text-xs sm:text-sm font-medium text-zinc-200 hover:text-textmain flex items-center gap-1.5 transition shrink-0">
+        <i data-lucide="arrow-left" class="w-4 h-4 text-pdfred"></i>
+        <span>Tool Directory</span>
       </a>
     </div>
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
-    <div class="text-center mb-6">
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900">Sign PDF Document</h1>
-      <p class="text-stone-600 mt-1.5 text-sm sm:text-base">Draw, type in 8 signature fonts, or upload your signature, place it on one or multiple pages, drag to move &amp; resize.</p>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-6 sm:py-8">
+    <div class="hero-3d-wrap text-center mb-6">
+      <p class="font-mono text-[11px] sm:text-xs uppercase tracking-widest text-pdfred mb-1.5">
+        Draw • 8 Signature Fonts • PNG Upload
+      </p>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-textmain tracking-tight">Sign PDF Document</h1>
+      <p class="text-zinc-300 mt-1.5 text-xs sm:text-base max-w-2xl mx-auto leading-relaxed">
+        Draw, type in 8 signature fonts, or upload your signature, place it on one or multiple pages, drag to move &amp; resize.
+      </p>
     </div>
 
     <!-- Status Alert -->
-    <div id="statusAlert" class="hidden max-w-4xl mx-auto mb-6 p-4 rounded-2xl text-sm font-medium"></div>
+    <div id="statusAlert" class="hidden max-w-4xl mx-auto mb-6 p-4 rounded-xl border border-white/15 liquid-glass text-sm font-medium text-textmain"></div>
 
     <!-- Dropzone -->
-    <div id="dropzone" class="max-w-3xl mx-auto bg-white border-2 border-dashed border-stone-300 rounded-3xl p-10 text-center cursor-pointer transition hover:border-coral">
+    <div id="dropzone" class="panel-3d-wrap max-w-3xl mx-auto Live PDF-folder-container text-center">
       <input id="fileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
-      <div class="w-14 h-14 rounded-2xl bg-coral-light text-coral flex items-center justify-center mx-auto mb-4">
-        <i data-lucide="pen-tool" class="w-7 h-7"></i>
+      <div class="Live PDF-folder" aria-hidden="true">
+        <div class="front-side">
+          <div class="tip"></div>
+          <div class="cover"></div>
+        </div>
+        <div class="back-side cover"></div>
       </div>
-      <h2 class="text-lg font-bold text-stone-900">Drop your PDF file here to sign</h2>
-      <p class="text-sm text-stone-500 mt-1 mb-5">or click to choose a PDF from your device</p>
-      <button type="button" onclick="document.getElementById('fileInput').click()" class="px-5 py-2.5 rounded-xl bg-coral text-white text-sm font-semibold hover:bg-coral-dark transition shadow-sm">
+      <h2 class="text-base sm:text-lg font-bold text-textmain">Drop your PDF file here to sign</h2>
+      <p class="text-xs sm:text-sm text-zinc-400">or click to choose a PDF from your device</p>
+      <button type="button" onclick="document.getElementById('fileInput').click()" class="mt-2 px-5 py-2.5 rounded-full bg-pdfred hover:bg-pdfred-hover text-textmain text-xs sm:text-sm font-semibold transition shadow-[0_10px_24px_-6px_rgba(229,37,42,0.55)]">
         Select PDF File
       </button>
     </div>
 
     <!-- Workspace -->
-    <div id="workspaceSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div id="workspaceSection" class="panel-3d-wrap hidden grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
       <!-- Left: Signature Creator Panel (5 cols) -->
-      <div class="lg:col-span-5 bg-white rounded-3xl border border-stone-200 p-6 shadow-sm space-y-5">
-        <div class="flex items-center justify-between">
-          <h2 class="font-bold text-stone-900 text-base">Create Signature</h2>
-          <button id="changeFileBtn" type="button" class="text-xs font-semibold text-stone-500 hover:text-coral transition">
+      <div class="lg:col-span-5 liquid-glass rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <h2 class="font-bold text-textmain text-base">Create Signature</h2>
+          <button id="changeFileBtn" type="button" class="text-xs font-mono font-semibold text-zinc-300 hover:text-pdfred transition">
             Change PDF
           </button>
         </div>
 
         <!-- Mode Tabs -->
-        <div class="grid grid-cols-3 gap-1.5 bg-stone-100 p-1 rounded-xl text-xs font-bold">
-          <button type="button" data-sig-mode="draw" class="sig-mode-btn py-2 rounded-lg bg-white text-stone-900 shadow-sm transition">
+        <div class="grid grid-cols-3 gap-1.5 bg-bgmain/90 border border-white/15 p-1 rounded-xl text-xs font-bold">
+          <button type="button" data-sig-mode="draw" class="sig-mode-btn py-2 rounded-lg bg-pdfred text-textmain shadow-sm transition">
             Draw
           </button>
-          <button type="button" data-sig-mode="type" class="sig-mode-btn py-2 rounded-lg text-stone-600 hover:text-stone-900 transition">
+          <button type="button" data-sig-mode="type" class="sig-mode-btn py-2 rounded-lg text-zinc-300 hover:text-textmain transition">
             Type
           </button>
-          <button type="button" data-sig-mode="upload" class="sig-mode-btn py-2 rounded-lg text-stone-600 hover:text-stone-900 transition">
+          <button type="button" data-sig-mode="upload" class="sig-mode-btn py-2 rounded-lg text-zinc-300 hover:text-textmain transition">
             Upload
           </button>
         </div>
 
         <!-- Ink Color -->
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-stone-400">Signature Color</span>
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-400">Signature Color</span>
           <div class="flex items-center gap-2">
-            <button type="button" data-ink="#1E1B18" class="ink-swatch w-6 h-6 rounded-full bg-[#1E1B18] ring-2 ring-offset-2 ring-coral"></button>
-            <button type="button" data-ink="#1D4ED8" class="ink-swatch w-6 h-6 rounded-full bg-[#1D4ED8]"></button>
-            <button type="button" data-ink="#0F766E" class="ink-swatch w-6 h-6 rounded-full bg-[#0F766E]"></button>
-            <button type="button" data-ink="#BE123C" class="ink-swatch w-6 h-6 rounded-full bg-[#BE123C]"></button>
-            <input id="sigColorInput" type="color" value="#1E1B18" class="w-7 h-7 rounded-full cursor-pointer border-0 bg-transparent" />
+            <button type="button" data-ink="#1E1B18" class="ink-swatch w-6 h-6 rounded-full bg-[#1E1B18] border border-white/40 ring-2 ring-offset-2 ring-offset-[#18181B] ring-[#E5252A]"></button>
+            <button type="button" data-ink="#1D4ED8" class="ink-swatch w-6 h-6 rounded-full bg-[#1D4ED8] border border-white/30"></button>
+            <button type="button" data-ink="#0F766E" class="ink-swatch w-6 h-6 rounded-full bg-[#0F766E] border border-white/30"></button>
+            <button type="button" data-ink="#BE123C" class="ink-swatch w-6 h-6 rounded-full bg-[#BE123C] border border-white/30"></button>
+            <input id="sigColorInput" type="color" value="#1E1B18" class="w-7 h-7 rounded-full cursor-pointer border border-white/20 bg-bgmain p-0.5" />
           </div>
         </div>
 
         <!-- Mode 1: Draw Pad -->
         <div id="drawModePanel" class="space-y-2.5">
-          <div class="relative bg-stone-50 border border-stone-200 rounded-2xl overflow-hidden">
+          <div class="relative bg-white border border-white/20 rounded-2xl overflow-hidden shadow-inner">
             <canvas id="sigPadCanvas" width="420" height="150" class="w-full h-[150px] block cursor-crosshair touch-none"></canvas>
-            <button id="clearPadBtn" type="button" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-white border border-stone-200 text-xs font-semibold text-stone-600 hover:text-coral">
+            <button id="clearPadBtn" type="button" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/15 font-mono text-xs font-semibold text-textmain transition">
               Clear
             </button>
           </div>
-          <p class="text-[11px] text-stone-400">Sign inside the box with your mouse or finger.</p>
+          <p class="text-[11px] text-zinc-400">Sign inside the box with your mouse or finger.</p>
         </div>
 
         <!-- Mode 2: Type Signature (8 Signature Fonts) -->
         <div id="typeModePanel" class="hidden space-y-3">
-          <input
-            id="typedSigInput"
-            type="text"
-            value="A. N. M. Hedayetullah"
-            placeholder="Type your name or initials..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-medium focus:outline-none focus:border-coral"
-          />
+          <div class="Live PDF-input-box">
+            <input
+              id="typedSigInput"
+              type="text"
+              value="A. N. M. Hedayetullah"
+              placeholder="Type your name or initials..."
+            />
+            <span>Signature Text :</span>
+          </div>
 
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Signature Fonts</span>
-            <span class="text-[11px] text-stone-400">Click to change live</span>
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-400">Signature Fonts</span>
+            <span class="text-[11px] text-zinc-400">Click to change live</span>
           </div>
 
           <div class="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-0.5">
-            <button type="button" data-sig-font="Dancing Script" class="sig-font-btn py-2 px-3 rounded-xl border-2 border-coral bg-coral-light text-coral text-lg font-bold truncate" style="font-family: 'Dancing Script', cursive;">
+            <button type="button" data-sig-font="Dancing Script" class="sig-font-btn py-2 px-3 rounded-xl border border-pdfred bg-pdfred/20 text-textmain text-lg font-bold truncate transition" style="font-family: 'Dancing Script', cursive;">
               Dancing Script
             </button>
-            <button type="button" data-sig-font="Pacifico" class="sig-font-btn py-2 px-3 rounded-xl border border-stone-200 text-stone-700 text-base truncate" style="font-family: 'Pacifico', cursive;">
+            <button type="button" data-sig-font="Pacifico" class="sig-font-btn py-2 px-3 rounded-xl border border-white/15 bg-bgmain/75 text-zinc-200 hover:border-pdfred text-base truncate transition" style="font-family: 'Pacifico', cursive;">
               Pacifico
             </button>
-            <button type="button" data-sig-font="Great Vibes" class="sig-font-btn py-2 px-3 rounded-xl border border-stone-200 text-stone-700 text-xl truncate" style="font-family: 'Great Vibes', cursive;">
+            <button type="button" data-sig-font="Great Vibes" class="sig-font-btn py-2 px-3 rounded-xl border border-white/15 bg-bgmain/75 text-zinc-200 hover:border-pdfred text-xl truncate transition" style="font-family: 'Great Vibes', cursive;">
               Great Vibes
             </button>
-            <button type="button" data-sig-font="Alex Brush" class="sig-font-btn py-2 px-3 rounded-xl border border-stone-200 text-stone-700 text-xl truncate" style="font-family: 'Alex Brush', cursive;">
+            <button type="button" data-sig-font="Alex Brush" class="sig-font-btn py-2 px-3 rounded-xl border border-white/15 bg-bgmain/75 text-zinc-200 hover:border-pdfred text-xl truncate transition" style="font-family: 'Alex Brush', cursive;">
               Alex Brush
             </button>
-            <button type="button" data-sig-font="Allura" class="sig-font-btn py-2 px-3 rounded-xl border border-stone-200 text-stone-700 text-xl truncate" style="font-family: 'Allura', cursive;">
+            <button type="button" data-sig-font="Allura" class="sig-font-btn py-2 px-3 rounded-xl border border-white/15 bg-bgmain/75 text-zinc-200 hover:border-pdfred text-xl truncate transition" style="font-family: 'Allura', cursive;">
               Allura
             </button>
-            <button type="button" data-sig-font="Satisfy" class="sig-font-btn py-2 px-3 rounded-xl border border-stone-200 text-stone-700 text-lg truncate" style="font-family: 'Satisfy', cursive;">
+            <button type="button" data-sig-font="Satisfy" class="sig-font-btn py-2 px-3 rounded-xl border border-white/15 bg-bgmain/75 text-zinc-200 hover:border-pdfred text-lg truncate transition" style="font-family: 'Satisfy', cursive;">
               Satisfy
             </button>
-            <button type="button" data-sig-font="Caveat" class="sig-font-btn py-2 px-3 rounded-xl border border-stone-200 text-stone-700 text-lg font-semibold truncate" style="font-family: 'Caveat', cursive;">
+            <button type="button" data-sig-font="Caveat" class="sig-font-btn py-2 px-3 rounded-xl border border-white/15 bg-bgmain/75 text-zinc-200 hover:border-pdfred text-lg font-semibold truncate transition" style="font-family: 'Caveat', cursive;">
               Caveat
             </button>
-            <button type="button" data-sig-font="Sacramento" class="sig-font-btn py-2 px-3 rounded-xl border border-stone-200 text-stone-700 text-xl truncate" style="font-family: 'Sacramento', cursive;">
+            <button type="button" data-sig-font="Sacramento" class="sig-font-btn py-2 px-3 rounded-xl border border-white/15 bg-bgmain/75 text-zinc-200 hover:border-pdfred text-xl truncate transition" style="font-family: 'Sacramento', cursive;">
               Sacramento
             </button>
           </div>
@@ -164,23 +431,23 @@
         <!-- Mode 3: Upload Image -->
         <div id="uploadModePanel" class="hidden space-y-2.5">
           <input id="sigImageInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
-          <button id="chooseSigImageBtn" type="button" class="w-full py-6 px-4 rounded-2xl border-2 border-dashed border-stone-300 hover:border-coral bg-stone-50 text-center transition">
-            <span class="block text-xs font-bold text-stone-700">Click to upload signature image</span>
-            <span class="block text-[11px] text-stone-400 mt-1">Transparent PNG works best</span>
+          <button id="chooseSigImageBtn" type="button" class="w-full py-6 px-4 rounded-2xl border border-dashed border-white/25 hover:border-pdfred bg-bgmain/75 text-center transition">
+            <span class="block text-xs font-bold text-textmain">Click to upload signature image</span>
+            <span class="block text-[11px] text-zinc-400 mt-1">Transparent PNG works best</span>
           </button>
-          <p id="uploadedSigName" class="text-xs text-stone-500 truncate"></p>
+          <p id="uploadedSigName" class="font-mono text-xs text-zinc-400 truncate"></p>
         </div>
 
         <!-- Target Pages Selector (Current / All / Range / Specific Pages) -->
-        <div class="pt-3 border-t border-stone-100 space-y-2.5">
+        <div class="pt-3 border-t border-white/10 space-y-2.5">
           <div class="flex items-center justify-between">
-            <label for="pageScopeSelect" class="block text-xs font-bold uppercase tracking-wider text-stone-400">
+            <label for="pageScopeSelect" class="block font-mono text-xs font-bold uppercase tracking-wider text-zinc-400">
               Target Pages
             </label>
-            <span id="pageScopeSummary" class="text-[11px] font-semibold text-coral">Current page only</span>
+            <span id="pageScopeSummary" class="font-mono text-[11px] font-semibold text-pdfred">Current page only</span>
           </div>
 
-          <select id="pageScopeSelect" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-semibold text-stone-800 focus:outline-none focus:border-coral">
+          <select id="pageScopeSelect" class="w-full px-3 py-2.5 rounded-xl border border-white/15 bg-bgmain/85 text-xs sm:text-sm font-semibold text-textmain focus:outline-none focus:border-pdfred">
             <option value="current">Current Page Only</option>
             <option value="all">All Pages</option>
             <option value="custom">Specific Pages / Range (e.g. 1-3, 5)</option>
@@ -191,75 +458,77 @@
               id="customPagesInput"
               type="text"
               placeholder="e.g. 1-3, 5 or 2, 4, 7"
-              class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-xs sm:text-sm font-medium focus:outline-none focus:border-coral"
+              class="w-full px-3.5 py-2 rounded-xl border border-white/15 bg-bgmain/85 text-xs sm:text-sm font-mono font-medium text-textmain placeholder:text-zinc-500 focus:outline-none focus:border-pdfred"
             />
-            <p class="text-[11px] text-stone-400">Use commas for single pages (e.g. <span class="font-semibold text-stone-600">1, 3</span>) and hyphens for ranges (e.g. <span class="font-semibold text-stone-600">2-5</span>).</p>
+            <p class="text-[11px] text-zinc-400">Use commas for single pages (e.g. <span class="font-semibold text-zinc-200">1, 3</span>) and hyphens for ranges (e.g. <span class="font-semibold text-zinc-200">2-5</span>).</p>
           </div>
         </div>
 
         <!-- Place Signature Button -->
-        <button id="placeSigBtn" type="button" class="w-full py-3 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold transition flex items-center justify-center gap-2">
-          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+        <button id="placeSigBtn" type="button" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-textmain text-sm font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-pdfred"></i>
           <span id="placeSigBtnLabel">Add Signature to Page</span>
         </button>
 
         <!-- Placed Signatures Controls -->
-        <div class="pt-4 border-t border-stone-100 space-y-3">
+        <div class="pt-4 border-t border-white/10 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-stone-400">Placed Signatures</span>
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-400">Placed Signatures</span>
             <div class="flex items-center gap-3">
-              <button id="copySelToScopeBtn" type="button" disabled class="text-xs font-semibold text-coral disabled:opacity-35 hover:underline">
+              <button id="copySelToScopeBtn" type="button" disabled class="text-xs font-semibold text-pdfred disabled:opacity-35 hover:underline">
                 Apply to Target Pages
               </button>
-              <button id="removeSigBtn" type="button" disabled class="text-xs font-semibold text-red-600 disabled:opacity-35 hover:underline">
+              <button id="removeSigBtn" type="button" disabled class="text-xs font-semibold text-rose-400 disabled:opacity-35 hover:underline">
                 Delete Selected
               </button>
             </div>
           </div>
 
           <div>
-            <div class="flex justify-between text-xs font-semibold text-stone-600 mb-1">
+            <div class="flex justify-between font-mono text-xs font-semibold text-zinc-300 mb-1">
               <span>Opacity</span>
-              <span id="sigOpacityVal">100%</span>
+              <span id="sigOpacityVal" class="text-pdfred">100%</span>
             </div>
-            <input id="sigOpacityInput" type="range" min="20" max="100" value="100" class="w-full accent-coral cursor-pointer" />
+            <input id="sigOpacityInput" type="range" min="20" max="100" value="100" class="w-full accent-[#E5252A] cursor-pointer" />
           </div>
         </div>
 
         <!-- Filename & Export -->
-        <div class="pt-4 border-t border-stone-100 space-y-3">
-          <div>
-            <label for="outputFilename" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">Output Filename</label>
-            <div class="flex items-center">
-              <input id="outputFilename" type="text" value="freepdf-signed" class="w-full px-3.5 py-2 rounded-l-xl border border-stone-300 text-sm focus:outline-none focus:border-coral" />
-              <span class="px-3 py-2 bg-stone-100 border border-l-0 border-stone-300 rounded-r-xl text-sm text-stone-500">.pdf</span>
+        <div class="pt-4 border-t border-white/10 space-y-3">
+          <div class="flex items-stretch">
+            <div class="Live PDF-input-box has-suffix flex-1">
+              <input id="outputFilename" type="text" value="Live PDF-signed" />
+              <span>Output Filename :</span>
             </div>
+            <span class="px-3.5 flex items-center bg-bgmain/90 border border-white/15 rounded-r-[8px] font-mono text-xs text-zinc-300">.pdf</span>
           </div>
 
-          <button id="saveSignedPdfBtn" type="button" class="w-full py-3.5 rounded-2xl bg-coral hover:bg-coral-dark text-white font-bold text-base transition shadow-md shadow-coral/20 flex items-center justify-center gap-2">
-            <i data-lucide="download" class="w-5 h-5"></i>
+          <button id="saveSignedPdfBtn" type="button" class="w-full py-3.5 rounded-full bg-pdfred hover:bg-pdfred-hover text-textmain font-semibold text-sm sm:text-base transition shadow-[0_12px_28px_-8px_rgba(229,37,42,0.55),inset_0_1px_0_rgba(255,255,255,0.28)] flex items-center justify-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i>
             <span>Download Signed PDF</span>
           </button>
         </div>
       </div>
 
       <!-- Right: PDF Page Preview & Placement Stage (7 cols) -->
-      <div class="lg:col-span-7 bg-white rounded-3xl border border-stone-200 p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="lg:col-span-7 liquid-glass rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-white/10">
           <div class="flex items-center gap-2">
-            <button id="prevPageBtn" type="button" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 disabled:opacity-40 text-xs font-bold text-stone-700 flex items-center gap-1">
-              <i data-lucide="chevron-left" class="w-4 h-4"></i> Prev
+            <button id="prevPageBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/15 border border-white/15 disabled:opacity-40 text-xs font-semibold text-textmain flex items-center gap-1 transition">
+              <i data-lucide="chevron-left" class="w-4 h-4 text-pdfred"></i>
+              <span>Prev</span>
             </button>
-            <span id="pageIndicator" class="text-xs sm:text-sm font-bold text-stone-800 px-2">Page 1 of 1</span>
-            <button id="nextPageBtn" type="button" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 disabled:opacity-40 text-xs font-bold text-stone-700 flex items-center gap-1">
-              Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            <span id="pageIndicator" class="font-mono text-xs sm:text-sm font-semibold text-textmain px-2">Page 1 of 1</span>
+            <button id="nextPageBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/15 border border-white/15 disabled:opacity-40 text-xs font-semibold text-textmain flex items-center gap-1 transition">
+              <span>Next</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-pdfred"></i>
             </button>
           </div>
-          <span class="text-xs text-stone-500">Drag to move • Click × on border to delete • Drag bottom-right to resize</span>
+          <span class="text-xs text-zinc-400">Drag to move • Click × on border to delete • Drag bottom-right to resize</span>
         </div>
 
-        <div class="bg-stone-200/70 rounded-2xl border border-stone-300/80 p-4 sm:p-6 overflow-auto flex justify-center items-start min-h-[520px]">
-          <div class="relative shadow-xl bg-white select-none">
+        <div class="bg-bgmain/85 rounded-2xl border border-white/15 p-4 sm:p-6 overflow-auto flex justify-center items-start min-h-[520px]">
+          <div class="relative shadow-2xl bg-white select-none rounded-sm overflow-hidden">
             <canvas id="pdfBgCanvas" class="block"></canvas>
             <canvas id="sigOverlayCanvas" class="absolute inset-0 cursor-move"></canvas>
           </div>
@@ -269,6 +538,12 @@
     </div>
   </main>
 
+  <script>
+    const glassNavbar = document.getElementById('glassNavbar');
+    window.addEventListener('scroll', () => {
+      glassNavbar?.classList.toggle('is-scrolled', window.scrollY > 12);
+    }, { passive: true });
+  </script>
   <script type="module" src="js/tools/sign.js"></script>
 </body>
 </html>

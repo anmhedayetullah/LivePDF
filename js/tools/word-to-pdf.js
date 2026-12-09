@@ -360,7 +360,7 @@ async function handleFilesSelected(files) {
     }
 
     if (addedAny) {
-      if (docQueue.length === 1 && (!outputFilenameInput.value || outputFilenameInput.value === 'freepdf-word-to-pdf')) {
+      if (docQueue.length === 1 && (!outputFilenameInput.value || outputFilenameInput.value === 'Live PDF-word-to-pdf')) {
         outputFilenameInput.value = docQueue[0].name.replace(/\.docx$/i, '');
       }
       hideAlert();
@@ -606,7 +606,7 @@ convertToPdfBtn.addEventListener('click', async () => {
     }
 
     const pdfBytes = await pdfDoc.save();
-    const rawName = outputFilenameInput.value.trim() || 'freepdf-word-to-pdf';
+    const rawName = outputFilenameInput.value.trim() || 'Live PDF-word-to-pdf';
     const cleanName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
 
     downloadBlob(pdfBytes, cleanName);

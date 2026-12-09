@@ -31,7 +31,7 @@ let currentFile = null;
 let pdfBytes = null;
 let totalPages = 0;
 let lastCompressedBytes = null;
-let lastCompressedFilename = 'freepdf-compressed.pdf';
+let lastCompressedFilename = 'Live PDF-compressed.pdf';
 
 lucide.createIcons();
 setupDropzone(dropzone, fileInput, handleFileSelected);
@@ -130,8 +130,8 @@ async function compressLossless(buffer) {
   cleanDoc.setAuthor('');
   cleanDoc.setSubject('');
   cleanDoc.setKeywords([]);
-  cleanDoc.setProducer('FreePDF');
-  cleanDoc.setCreator('FreePDF');
+  cleanDoc.setProducer('Live PDF');
+  cleanDoc.setCreator('Live PDF');
 
   updateProgress(2, 2, 'Finalizing lossless PDF...');
   return await cleanDoc.save({ useObjectStreams: true });
@@ -208,7 +208,7 @@ compressBtn.addEventListener('click', async () => {
       compressedBytes = await compressRaster(pdfBytes, 1.4, 0.68);
     }
 
-    const rawName = outputFilenameInput.value.trim() || 'freepdf-compressed';
+    const rawName = outputFilenameInput.value.trim() || 'Live PDF-compressed';
     const cleanName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
 
     lastCompressedBytes = compressedBytes;

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23E5252A'/%3E%3Cg fill='none' stroke='%23F4F4F5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.5 7.5h7a2 2 0 0 1 2 2v7'/%3E%3Cpath d='M10 10.5h7a2 2 0 0 1 2 2v7'/%3E%3Crect x='7.5' y='13.5' width='9' height='9' rx='1.5'/%3E%3C/g%3E%3C/svg%3E" />
+  <title>Contact — Live PDF</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bgmain: '#0D0D0F',
+            cardbg: '#18181B',
+            borderline: '#27272A',
+            textmain: '#F4F4F5',
+            pdfred: {
+              DEFAULT: '#E5252A',
+              hover: '#B91C1C'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    html {
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
+
+    @keyframes hero3DEnter {
+      0% {
+        opacity: 0;
+        transform: perspective(900px) translate3d(0, 22px, -60px) rotateX(10deg);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg);
+      }
+    }
+
+    body {
+      background-color: #0D0D0F;
+      background-image:
+        radial-gradient(ellipse 65% 45% at 50% 0%, rgba(255, 255, 255, 0.08), transparent 70%),
+        radial-gradient(circle at 18% 24%, rgba(229, 37, 42, 0.09), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.05), transparent 45%);
+      color: #F4F4F5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .liquid-glass {
+      background:
+        radial-gradient(ellipse 60% 120% at 52% 0%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(180deg, rgba(28, 28, 32, 0.80) 0%, rgba(12, 12, 14, 0.90) 100%);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow:
+        0 18px 40px -12px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .liquid-glass-pill {
+      background:
+        radial-gradient(ellipse 55% 140% at 54% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, rgba(30, 30, 35, 0.76) 0%, rgba(13, 13, 15, 0.86) 100%);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 14px 34px -10px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .liquid-glass-pill.is-scrolled {
+      background:
+        radial-gradient(ellipse 55% 140% at 54% 0%, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, rgba(34, 34, 40, 0.90) 0%, rgba(14, 14, 17, 0.95) 100%);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .hero-3d-wrap {
+      transform-style: preserve-3d;
+      animation: hero3DEnter 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .panel-3d-wrap {
+      transform-style: preserve-3d;
+      animation: hero3DEnter 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+
+    .social-box {
+      background:
+        radial-gradient(ellipse 65% 95% at 50% 0%, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, rgba(28, 28, 32, 0.82) 0%, rgba(14, 14, 17, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 12px 24px -12px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .social-box:hover {
+      border-color: rgba(229, 37, 42, 0.65);
+      box-shadow:
+        0 16px 30px -12px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(229, 37, 42, 0.22);
+    }
+
+    /*
+     * From Uiverse.io by Gaurang7717 - https://uiverse.io/Gaurang7717/friendly-robin-30
+     * MIT License, Copyright (c) Gaurang7717 (gaurang dumaniya), Gaurang7717 (gaurang dumaniya)
+     */
+    .livepdf-social-btn {
+      --btn-size: 32px;
+      --expand-width: 96px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: var(--btn-size);
+      height: var(--btn-size);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition-duration: 0.3s;
+      box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.28);
+      background-color: #18181B;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .livepdf-social-btn {
+        --btn-size: 44px;
+        --expand-width: 132px;
+      }
+    }
+
+    .livepdf-social-btn--wide {
+      --expand-width: 106px;
+    }
+
+    @media (min-width: 640px) {
+      .livepdf-social-btn--wide {
+        --expand-width: 150px;
+      }
+    }
+
+    .livepdf-social-btn--compact {
+      --expand-width: 82px;
+    }
+
+    @media (min-width: 640px) {
+      .livepdf-social-btn--compact {
+        --expand-width: 112px;
+      }
+    }
+
+    .livepdf-social-sign {
+      width: 100%;
+      transition-duration: 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .livepdf-social-sign svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .livepdf-social-sign svg {
+        width: 21px;
+        height: 21px;
+      }
+    }
+
+    .livepdf-social-text {
+      position: absolute;
+      right: 0%;
+      width: 0%;
+      opacity: 0;
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition-duration: 0.3s;
+    }
+
+    @media (min-width: 640px) {
+      .livepdf-social-text {
+        font-size: 0.92rem;
+      }
+    }
+
+    .livepdf-social-btn:hover,
+    .livepdf-social-btn.is-tapped {
+      width: var(--expand-width);
+      border-radius: 40px;
+      transition-duration: 0.3s;
+    }
+
+    .livepdf-social-btn:hover .livepdf-social-sign,
+    .livepdf-social-btn.is-tapped .livepdf-social-sign {
+      width: 30%;
+      transition-duration: 0.3s;
+      padding-left: 7px;
+    }
+
+    .livepdf-social-btn:hover .livepdf-social-text,
+    .livepdf-social-btn.is-tapped .livepdf-social-text {
+      opacity: 1;
+      width: 70%;
+      transition-duration: 0.3s;
+      padding-right: 8px;
+    }
+
+    .livepdf-social-btn:active {
+      transform: translate(2px, 2px);
+    }
+
+    .brand-linkedin { background-color: #0A66C2; }
+    .brand-github { background-color: #24292F; border: 1px solid rgba(255, 255, 255, 0.18); }
+    .brand-portfolio { background-color: #E5252A; }
+    .brand-coffee { background-color: #FFDD00; }
+    .brand-coffee .livepdf-social-text { color: #0D0D0F; }
+    .brand-x { background-color: #09090B; border: 1px solid rgba(255, 255, 255, 0.22); }
+    .brand-instagram {
+      background: radial-gradient(circle at 30% 107%, #FDF497 0%, #FDF497 5%, #FD5949 45%, #D6249F 60%, #285AEB 90%);
+    }
+    .brand-whatsapp { background-color: #16A34A; }
+    .brand-gmail { background-color: #EA4335; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-3d-wrap,
+      .panel-3d-wrap,
+      .social-box,
+      .livepdf-social-btn,
+      .livepdf-social-sign,
+      .livepdf-social-text {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-textmain min-h-screen flex flex-col antialiased selection:bg-pdfred selection:text-textmain font-sans">
+
+  <!-- Liquid Black Glass Pill Navbar -->
+  <header class="sticky top-2.5 sm:top-4 z-40 px-3 sm:px-6 lg:px-8">
+    <div id="glassNavbar" class="liquid-glass-pill max-w-6xl mx-auto rounded-full px-3.5 sm:px-6 h-11 sm:h-14 flex items-center justify-between gap-2.5">
+      <a href="index.html" class="flex items-center gap-2 sm:gap-2.5 shrink-0 group">
+        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-pdfred text-textmain flex items-center justify-center shadow-[0_0_12px_rgba(229,37,42,0.55)] transition-transform duration-150 group-hover:scale-105">
+          <i data-lucide="file-stack" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+        </div>
+        <span class="font-bold text-sm sm:text-xl tracking-tight text-textmain whitespace-nowrap">
+          Live<span class="text-pdfred"> PDF</span>
+        </span>
+      </a>
+
+      <div class="flex items-center gap-3 sm:gap-6">
+        <a href="index.html" class="text-xs sm:text-sm font-medium text-zinc-200 hover:text-textmain flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pdfred"></i>
+          <span>Tool Directory</span>
+        </a>
+        <a href="https://anmhedayetullah.me" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-pdfred hover:bg-pdfred-hover text-textmain text-xs sm:text-sm font-semibold transition">
+          <span>Portfolio</span>
+          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-11 space-y-5 sm:space-y-8">
+
+    <!-- Header -->
+    <div class="hero-3d-wrap text-center max-w-2xl mx-auto">
+      <p class="font-mono text-[9px] sm:text-xs uppercase tracking-widest text-pdfred mb-0.5">
+        Connect &amp; Support
+      </p>
+      <h1 class="text-lg sm:text-4xl font-extrabold text-textmain tracking-tight leading-snug">
+        Contact <span class="text-pdfred">A.N.M. Hedayetullah</span>
+      </h1>
+      <p class="text-zinc-300 mt-1 sm:mt-2 text-[11px] sm:text-base leading-snug">
+        Tap or hover any icon to expand and connect on Gmail, WhatsApp, or social platforms.
+      </p>
+    </div>
+
+    <!-- Separate Boxed Social & Direct Contact Grid (Compact 2 cols on mobile, 4 on desktop) -->
+    <section class="panel-3d-wrap grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+
+      <!-- Box 1: Gmail -->
+      <div class="social-box rounded-xl sm:rounded-2xl p-2.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 min-w-0">
+        <div class="flex items-center justify-between gap-1 min-h-[32px] sm:min-h-[44px]">
+          <!-- From Uiverse.io by Gaurang7717 - https://uiverse.io/Gaurang7717/friendly-robin-30 -->
+          <a href="mailto:anmuhammadhedayetullah@gmail.com" class="livepdf-social-btn brand-gmail" aria-label="Gmail">
+            <div class="livepdf-social-sign">
+              <svg viewBox="0 0 24 24" fill="white" aria-hidden="true">
+                <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
+              </svg>
+            </div>
+            <div class="livepdf-social-text">Gmail</div>
+          </a>
+          <button id="copyGmailBtn" type="button" class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-white/[0.07] hover:bg-white/15 border border-white/15 font-mono text-[9px] sm:text-[11px] font-semibold text-textmain transition shrink-0">
+            <span id="copyGmailLabel">Copy</span>
+          </button>
+        </div>
+        <div class="min-w-0">
+          <span class="font-mono text-[8px] sm:text-[10px] uppercase tracking-wider text-zinc-400 block leading-none">Gmail</span>
+          <a href="mailto:anmuhammadhedayetullah@gmail.com" class="font-bold text-textmain hover:text-pdfred text-[11px] sm:text-sm mt-1 truncate block transition leading-tight">
+            anmuhammadhedayetullah@gmail.com
+          </a>
+          <p class="text-[10px] sm:text-xs text-zinc-400 mt-0.5 line-clamp-1 leading-tight">Feedback &amp; support</p>
+        </div>
+      </div>
+
+      <!-- Box 2: WhatsApp -->
+      <div class="social-box rounded-xl sm:rounded-2xl p-2.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 min-w-0">
+        <div class="flex items-center justify-between gap-1 min-h-[32px] sm:min-h-[44px]">
+          <!-- From Uiverse.io by Gaurang7717 - https://uiverse.io/Gaurang7717/friendly-robin-30 -->
+          <a href="https://wa.me/8801724608643" target="_blank" rel="noopener noreferrer" class="livepdf-social-btn livepdf-social-btn--wide brand-whatsapp" aria-label="WhatsApp">
+            <div class="livepdf-social-sign">
+              <svg viewBox="0 0 24 24" fill="white" aria-hidden="true">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 14.05c-.24.68-1.39 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.15-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.59-.36.79-.36.2 0 .4.01.57.01.18 0 .43-.07.67.51.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z" />
+              </svg>
+            </div>
+            <div class="livepdf-social-text">WhatsApp</div>
+          </a>
+          <button id="copyWhatsappBtn" type="button" class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-white/[0.07] hover:bg-white/15 border border-white/15 font-mono text-[9px] sm:text-[11px] font-semibold text-textmain transition shrink-0">
+            <span id="copyWhatsappLabel">Copy</span>
+          </button>
+        </div>
+        <div class="min-w-0">
+          <span class="font-mono text-[8px] sm:text-[10px] uppercase tracking-wider text-zinc-400 block leading-none">WhatsApp</span>
+          <a href="https://wa.me/8801724608643" target="_blank" rel="noopener noreferrer" class="font-bold text-textmain hover:text-emerald-400 text-[11px] sm:text-base mt-1 font-mono truncate block transition leading-tight">
+            01724608643
+          </a>
+          <p class="text-[10px] sm:text-xs text-zinc-400 mt-0.5 line-clamp-1 leading-tight">Quick chat</p>
+        </div>
+      </div>
+
+      <!-- Box 3: Portfolio (.me) -->
+      <div class="social-box rounded-xl sm:rounded-2xl p-2.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 min-w-0">
+        <div class="flex items-center justify-between gap-1 min-h-[32px] sm:min-h-[44px]">
+          <!-- From Uiverse.io by Gaurang7717 - https://uiverse.io/Gaurang7717/friendly-robin-30 -->
+          <a href="https://anmhedayetullah.me" target="_blank" rel="noopener noreferrer" class="livepdf-social-btn livepdf-social-btn--wide brand-portfolio" aria-label="Portfolio">
+            <div class="livepdf-social-sign">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+            </div>
+            <div class="livepdf-social-text">Portfolio</div>
+          </a>
+          <span class="font-mono text-[9px] sm:text-[11px] text-zinc-400">.me</span>
+        </div>
+        <div class="min-w-0">
+          <span class="font-mono text-[8px] sm:text-[10px] uppercase tracking-wider text-zinc-400 block leading-none">Portfolio</span>
+          <a href="https://anmhedayetullah.me" target="_blank" rel="noopener noreferrer" class="font-bold text-textmain hover:text-pdfred text-[11px] sm:text-base mt-1 truncate block transition leading-tight">
+            anmhedayetullah.me
+          </a>
+          <p class="text-[10px] sm:text-xs text-zinc-400 mt-0.5 line-clamp-1 leading-tight">Website &amp; projects</p>
+        </div>
+      </div>
+
+      <!-- Box 4: GitHub -->
+      <div class="social-box rounded-xl sm:rounded-2xl p-2.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 min-w-0">
+        <div class="flex items-center justify-between gap-1 min-h-[32px] sm:min-h-[44px]">
+          <!-- From Uiverse.io by Gaurang7717 - https://uiverse.io/Gaurang7717/friendly-robin-30 -->
+          <a href="https://github.com/anmhedayetullah" target="_blank" rel="noopener noreferrer" class="livepdf-social-btn brand-github" aria-label="GitHub">
+            <div class="livepdf-social-sign">
+              <svg viewBox="0 0 24 24" fill="white" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+            </div>
+            <div class="livepdf-social-text">GitHub</div>
+          </a>
+          <span class="font-mono text-[9px] sm:text-[11px] text-zinc-400">Code</span>
+        </div>
+        <div class="min-w-0">
+          <span class="font-mono text-[8px] sm:text-[10px] uppercase tracking-wider text-zinc-400 block leading-none">GitHub</span>
+          <a href="https://github.com/anmhedayetullah" target="_blank" rel="noopener noreferrer" class="font-bold text-textmain hover:text-pdfred text-[11px] sm:text-base mt-1 truncate block transition leading-tight">
+            @anmhedayetullah
+          </a>
+          <p class="text-[10px] sm:text-xs text-zinc-400 mt-0.5 line-clamp-1 leading-tight">Open builds</p>
+        </div>
+      </div>
+
+      <!-- Box 5: LinkedIn -->
+      <div class="social-box rounded-xl sm:rounded-2xl p-2.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 min-w-0">
+        <div class="flex items-center justify-between gap-1 min-h-[32px] sm:min-h-[44px]">
+          <!-- From Uiverse.io by Gaurang7717 - https://uiverse.io/Gaurang7717/friendly-robin-30 -->
+          <a href="https://www.linkedin.com/in/anmhedayetullahink" target="_blank" rel="noopener noreferrer" class="livepdf-social-btn brand-linkedin" aria-label="LinkedIn">
+            <div class="livepdf-social-sign">
+              <svg viewBox="0 0 448 512" fill="white" aria-hidden="true">
+                <path d="M100.3 448H7.4V148.9h92.9zM53.8 108.1C24.1 108.1 0 83.5 0 53.8a53.8 53.8 0 0 1 107.6 0c0 29.7-24.1 54.3-53.8 54.3zM447.9 448h-92.7V302.4c0-34.7-.7-79.2-48.3-79.2-48.3 0-55.7 37.7-55.7 76.7V448h-92.8V148.9h89.1v40.8h1.3c12.4-23.5 42.7-48.3 87.9-48.3 94 0 111.3 61.9 111.3 142.3V448z" />
+              </svg>
+            </div>
+            <div class="livepdf-social-text">LinkedIn</div>
+          </a>
+          <span class="font-mono text-[9px] sm:text-[11px] text-zinc-400">Profile</span>
+        </div>
+        <div class="min-w-0">
+          <span class="font-mono text-[8px] sm:text-[10px] uppercase tracking-wider text-zinc-400 block leading-none">LinkedIn</span>
+          <a href="https://www.linkedin.com/in/anmhedayetullahink" target="_blank" rel="noopener noreferrer" class="font-bold text-textmain hover:text-pdfred text-[11px] sm:text-base mt-1 truncate block transition leading-tight">
+            anmhedayetullahink
+          </a>
+          <p class="text-[10px] sm:text-xs text-zinc-400 mt-0.5 line-clamp-1 leading-tight">Network</p>
+        </div>
+      </div>
+
+      <!-- Box 6: Buy Me a Coffee -->
+      <div class="social-box rounded-xl sm:rounded-2xl p-2.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 min-w-0">
+        <div class="flex items-center justify-between gap-1 min-h-[32px] sm:min-h-[44px]">
+          <!-- From Uiverse.io by Gaurang7717 - https://uiverse.io/Gaurang7717/friendly-robin-30 -->
+          <a href="https://www.buymeacoffee.com/anmhedayetullah" target="_blank" rel="noopener noreferrer" class="livepdf-social-btn livepdf-social-btn--compact brand-coffee" aria-label="Buy Me a Coffee">
+            <div class="livepdf-social-sign">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#0D0D0F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                <line x1="6" y1="2" x2="6" y2="4" />
+                <line x1="10" y1="2" x2="10" y2="4" />
+                <line x1="14" y1="2" x2="14" y2="4" />
+              </svg>
+            </div>
+            <div class="livepdf-social-text">Coffee</div>
+          </a>
+          <span class="font-mono text-[9px] sm:text-[11px] text-zinc-400">Support</span>
+        </div>
+        <div class="min-w-0">
+          <span class="font-mono text-[8px] sm:text-[10px] uppercase tracking-wider text-zinc-400 block leading-none">Buy Me a Coffee</span>
+          <a href="https://www.buymeacoffee.com/anmhedayetullah" target="_blank" rel="noopener noreferrer" class="font-bold text-textmain hover:text-pdfred text-[11px] sm:text-base mt-1 truncate block transition leading-tight">
+            Buy Me a Coffee
+          </a>
+          <p class="text-[10px] sm:text-xs text-zinc-400 mt-0.5 line-clamp-1 leading-tight">Support Live PDF</p>
+        </div>
+      </div>
+
+      <!-- Box 7: X -->
+      <div class="social-box rounded-xl sm:rounded-2xl p-2.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 min-w-0">
+        <div class="flex items-center justify-between gap-1 min-h-[32px] sm:min-h-[44px]">
+          <!-- From Uiverse.io by Gaurang7717 - https://uiverse.io/Gaurang7717/friendly-robin-30 -->
+          <a href="https://x.com/anmhedayetullah" target="_blank" rel="noopener noreferrer" class="livepdf-social-btn livepdf-social-btn--compact brand-x" aria-label="X">
+            <div class="livepdf-social-sign">
+              <svg viewBox="0 0 24 24" fill="white" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </div>
+            <div class="livepdf-social-text">X</div>
+          </a>
+          <span class="font-mono text-[9px] sm:text-[11px] text-zinc-400">Social</span>
+        </div>
+        <div class="min-w-0">
+          <span class="font-mono text-[8px] sm:text-[10px] uppercase tracking-wider text-zinc-400 block leading-none">X (Twitter)</span>
+          <a href="https://x.com/anmhedayetullah" target="_blank" rel="noopener noreferrer" class="font-bold text-textmain hover:text-pdfred text-[11px] sm:text-base mt-1 truncate block transition leading-tight">
+            @anmhedayetullah
+          </a>
+          <p class="text-[10px] sm:text-xs text-zinc-400 mt-0.5 line-clamp-1 leading-tight">Updates &amp; DMs</p>
+        </div>
+      </div>
+
+      <!-- Box 8: Instagram -->
+      <div class="social-box rounded-xl sm:rounded-2xl p-2.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 min-w-0">
+        <div class="flex items-center justify-between gap-1 min-h-[32px] sm:min-h-[44px]">
+          <!-- From Uiverse.io by Gaurang7717 - https://uiverse.io/Gaurang7717/friendly-robin-30 -->
+          <a href="https://www.instagram.com/anmhedayetullah" target="_blank" rel="noopener noreferrer" class="livepdf-social-btn livepdf-social-btn--wide brand-instagram" aria-label="Instagram">
+            <div class="livepdf-social-sign">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+              </svg>
+            </div>
+            <div class="livepdf-social-text">Instagram</div>
+          </a>
+          <span class="font-mono text-[9px] sm:text-[11px] text-zinc-400">Social</span>
+        </div>
+        <div class="min-w-0">
+          <span class="font-mono text-[8px] sm:text-[10px] uppercase tracking-wider text-zinc-400 block leading-none">Instagram</span>
+          <a href="https://www.instagram.com/anmhedayetullah" target="_blank" rel="noopener noreferrer" class="font-bold text-textmain hover:text-pdfred text-[11px] sm:text-base mt-1 truncate block transition leading-tight">
+            @anmhedayetullah
+          </a>
+          <p class="text-[10px] sm:text-xs text-zinc-400 mt-0.5 line-clamp-1 leading-tight">Visuals &amp; posts</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Direct Message Box -->
+    <section class="panel-3d-wrap liquid-glass rounded-2xl p-4 sm:p-7 max-w-3xl mx-auto w-full space-y-3.5 sm:space-y-5">
+      <div class="pb-2.5 sm:pb-3 border-b border-white/10 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="font-bold text-textmain text-sm sm:text-lg">Send a Direct Message</h2>
+          <p class="text-[11px] sm:text-xs text-zinc-400 mt-0.5">Writes directly to anmuhammadhedayetullah@gmail.com</p>
+        </div>
+        <span class="font-mono text-[10px] sm:text-[11px] text-pdfred bg-pdfred/10 border border-pdfred/30 px-2.5 py-1 rounded-full shrink-0">
+          Gmail
+        </span>
+      </div>
+
+      <form id="contactForm" class="space-y-3 sm:space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div>
+            <label for="senderName" class="block font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Your Name</label>
+            <input id="senderName" type="text" placeholder="Enter your name" class="w-full px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl border border-white/15 bg-bgmain/85 text-xs sm:text-sm text-textmain placeholder:text-zinc-500 focus:outline-none focus:border-pdfred" />
+          </div>
+          <div>
+            <label for="senderEmail" class="block font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Your Email</label>
+            <input id="senderEmail" type="email" placeholder="you@example.com" class="w-full px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl border border-white/15 bg-bgmain/85 text-xs sm:text-sm text-textmain placeholder:text-zinc-500 focus:outline-none focus:border-pdfred" />
+          </div>
+        </div>
+
+        <div>
+          <label for="messageSubject" class="block font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Subject</label>
+          <input id="messageSubject" type="text" placeholder="e.g., Live PDF Feedback / Tool Request" class="w-full px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl border border-white/15 bg-bgmain/85 text-xs sm:text-sm text-textmain placeholder:text-zinc-500 focus:outline-none focus:border-pdfred" />
+        </div>
+
+        <div>
+          <label for="messageBody" class="block font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Message</label>
+          <textarea id="messageBody" rows="3" required placeholder="Write your message here..." class="w-full px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl border border-white/15 bg-bgmain/85 text-xs sm:text-sm text-textmain placeholder:text-zinc-500 focus:outline-none focus:border-pdfred resize-y"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 sm:py-3.5 rounded-full bg-pdfred hover:bg-pdfred-hover text-textmain font-semibold text-xs sm:text-base transition shadow-[0_12px_28px_-8px_rgba(229,37,42,0.55),inset_0_1px_0_rgba(255,255,255,0.28)] flex items-center justify-center gap-2">
+          <i data-lucide="mail" class="w-4 h-4"></i>
+          <span>Open Mail App</span>
+        </button>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-borderline py-4 sm:py-6 px-3.5 sm:px-6 lg:px-8 text-center text-[11px] sm:text-sm text-zinc-400">
+    <p>Live PDF — Built by A.N.M. Hedayetullah • <a href="https://anmhedayetullah.me" target="_blank" rel="noopener noreferrer" class="text-zinc-200 hover:text-pdfred transition">anmhedayetullah.me</a></p>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    const glassNavbar = document.getElementById('glassNavbar');
+    window.addEventListener('scroll', () => {
+      glassNavbar?.classList.toggle('is-scrolled', window.scrollY > 12);
+    }, { passive: true });
+
+    document.querySelectorAll('.livepdf-social-btn').forEach((btn) => {
+      btn.addEventListener('touchstart', () => {
+        btn.classList.add('is-tapped');
+        setTimeout(() => btn.classList.remove('is-tapped'), 900);
+      }, { passive: true });
+    });
+
+    async function copyText(text, labelEl, defaultLabel = 'Copy') {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      if (labelEl) {
+        labelEl.textContent = 'Copied';
+        setTimeout(() => {
+          labelEl.textContent = defaultLabel;
+        }, 1800);
+      }
+    }
+
+    document.getElementById('copyGmailBtn')?.addEventListener('click', () => {
+      copyText('anmuhammadhedayetullah@gmail.com', document.getElementById('copyGmailLabel'));
+    });
+
+    document.getElementById('copyWhatsappBtn')?.addEventListener('click', () => {
+      copyText('01724608643', document.getElementById('copyWhatsappLabel'));
+    });
+
+    document.getElementById('contactForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = (document.getElementById('senderName')?.value || '').trim();
+      const email = (document.getElementById('senderEmail')?.value || '').trim();
+      const subjectRaw = (document.getElementById('messageSubject')?.value || '').trim();
+      const bodyRaw = (document.getElementById('messageBody')?.value || '').trim();
+
+      const subject = encodeURIComponent(subjectRaw || 'Live PDF Contact Message');
+      const fullBody = [
+        name ? `Name: ${name}` : '',
+        email ? `Email: ${email}` : '',
+        '',
+        bodyRaw
+      ].filter((line, i, arr) => !(line === '' && arr[i - 1] === '')).join('\n');
+
+      window.location.href = `mailto:anmuhammadhedayetullah@gmail.com?subject=${subject}&body=${encodeURIComponent(fullBody)}`;
+    });
+  </script>
+</body>
+</html>

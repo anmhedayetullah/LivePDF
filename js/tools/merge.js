@@ -227,7 +227,7 @@ mergeBtn.addEventListener('click', async () => {
     }
 
     const mergedBytes = await mergedPdf.save();
-    const rawName = outputFilenameInput.value.trim() || 'freepdf-merged';
+    const rawName = outputFilenameInput.value.trim() || 'Live PDF-merged';
     const cleanName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
 
     downloadBlob(mergedBytes, cleanName);

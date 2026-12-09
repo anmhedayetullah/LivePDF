@@ -1286,7 +1286,7 @@ savePdfBtn.addEventListener('click', async () => {
     }
 
     const editedBytes = await pdfDoc.save();
-    const rawName = outputFilenameInput.value.trim() || 'freepdf-edited';
+    const rawName = outputFilenameInput.value.trim() || 'Live PDF-edited';
     const cleanName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
 
     downloadBlob(editedBytes, cleanName);

@@ -1,92 +1,350 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23E5252A'/%3E%3Cg fill='none' stroke='%23F4F4F5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.5 7.5h7a2 2 0 0 1 2 2v7'/%3E%3Cpath d='M10 10.5h7a2 2 0 0 1 2 2v7'/%3E%3Crect x='7.5' y='13.5' width='9' height='9' rx='1.5'/%3E%3C/g%3E%3C/svg%3E" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PDF to Word — FreePDF</title>
+  <title>PDF to Word — Live PDF</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            cream: '#FAF8F5',
-            sand: '#F3EFEA',
-            coral: {
-              DEFAULT: '#FF6B4A',
-              dark: '#E85636',
-              light: '#FFF1ED'
+            bgmain: '#0D0D0F',
+            cardbg: '#18181B',
+            borderline: '#27272A',
+            textmain: '#F4F4F5',
+            pdfred: {
+              DEFAULT: '#E5252A',
+              hover: '#B91C1C'
             }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
           }
         }
       }
     };
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="stylesheet" href="css/style.css" />
-</head>
-<body class="bg-cream text-stone-800 min-h-screen flex flex-col antialiased selection:bg-coral selection:text-white">
+  <style>
+    html {
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
 
-  <!-- Navbar -->
-  <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-stone-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <a href="index.html" class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-coral text-white flex items-center justify-center shadow-sm">
-          <i data-lucide="file-stack" class="w-5 h-5"></i>
-        </div>
-        <span class="font-bold text-xl tracking-tight text-stone-900">Free<span class="text-coral">PDF</span></span>
+    @keyframes hero3DEnter {
+      0% {
+        opacity: 0;
+        transform: perspective(900px) translate3d(0, 22px, -60px) rotateX(10deg);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg);
+      }
+    }
+
+    body {
+      background-color: #0D0D0F;
+      background-image:
+        radial-gradient(ellipse 65% 45% at 50% 0%, rgba(255, 255, 255, 0.08), transparent 70%),
+        radial-gradient(circle at 18% 24%, rgba(229, 37, 42, 0.09), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.05), transparent 45%);
+      color: #F4F4F5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Liquid Black Glass Surfaces */
+    .liquid-glass {
+      background:
+        radial-gradient(ellipse 60% 120% at 52% 0%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(180deg, rgba(28, 28, 33, 0.84) 0%, rgba(13, 13, 15, 0.92) 100%);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow:
+        0 18px 40px -12px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .liquid-glass-pill {
+      background:
+        radial-gradient(ellipse 55% 140% at 54% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, rgba(30, 30, 35, 0.76) 0%, rgba(13, 13, 15, 0.86) 100%);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 14px 34px -10px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .liquid-glass-pill.is-scrolled {
+      background:
+        radial-gradient(ellipse 55% 140% at 54% 0%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, rgba(34, 34, 40, 0.88) 0%, rgba(14, 14, 17, 0.94) 100%);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .hero-3d-wrap {
+      transform-style: preserve-3d;
+      animation: hero3DEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .panel-3d-wrap {
+      transform-style: preserve-3d;
+      animation: hero3DEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+
+    /* Floating Label Input Box */
+    .Live PDF-input-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .Live PDF-input-box input {
+      width: 100%;
+      padding: 13px 16px;
+      outline: none;
+      background: rgba(13, 13, 15, 0.65);
+      border-radius: 8px 0 0 8px;
+      color: #F4F4F5;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-right: none;
+      font-size: 0.9rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .Live PDF-input-box input:focus {
+      border-color: #E5252A;
+      background-color: rgba(24, 24, 27, 0.9);
+      box-shadow: 0 0 0 3px rgba(229, 37, 42, 0.18);
+    }
+
+    .Live PDF-input-box > span {
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 0.68rem;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      transform: translateX(14px) translateY(-7.5px);
+      padding: 0 6px 1px 5px;
+      border-radius: 3px;
+      background: #18181B;
+      letter-spacing: 0.8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #F4F4F5;
+      pointer-events: none;
+    }
+
+    /* Animated Folder Dropzone */
+    .Live PDF-folder-container {
+      --transition: 350ms;
+      --folder-W: 112px;
+      --folder-H: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse 65% 95% at 50% 0%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(135deg, #1E1E24 0%, #111115 65%, #0D0D0F 100%);
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      box-shadow:
+        0 18px 40px -12px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      min-height: 230px;
+      width: 100%;
+      cursor: pointer;
+      position: relative;
+      transition: border-color var(--transition) ease, box-shadow var(--transition) ease;
+    }
+
+    .Live PDF-folder-container:hover,
+    .Live PDF-folder-container.is-dragover {
+      border-color: #E5252A;
+      box-shadow:
+        0 20px 44px -10px rgba(0, 0, 0, 0.92),
+        0 0 0 2px rgba(229, 37, 42, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .Live PDF-folder {
+      position: relative;
+      width: var(--folder-W);
+      height: var(--folder-H);
+      margin-top: 6px;
+      margin-bottom: 6px;
+      animation: Live PDFFolderFloat 2.6s infinite ease-in-out;
+      transition: transform var(--transition) ease;
+      transform-style: preserve-3d;
+    }
+
+    .Live PDF-folder:hover {
+      transform: scale(1.04);
+    }
+
+    .Live PDF-folder .front-side,
+    .Live PDF-folder .back-side {
+      position: absolute;
+      inset: 0;
+      transition: transform var(--transition);
+      transform-origin: bottom center;
+    }
+
+    .Live PDF-folder .back-side::before,
+    .Live PDF-folder .back-side::after {
+      content: "";
+      display: block;
+      background-color: #F4F4F5;
+      opacity: 0.24;
+      width: var(--folder-W);
+      height: var(--folder-H);
+      position: absolute;
+      transform-origin: bottom center;
+      border-radius: 12px;
+      transition: transform var(--transition) ease;
+      z-index: 0;
+    }
+
+    .Live PDF-folder-container:hover .back-side::before {
+      transform: rotateX(-5deg) skewX(5deg);
+    }
+
+    .Live PDF-folder-container:hover .back-side::after {
+      transform: rotateX(-15deg) skewX(12deg);
+    }
+
+    .Live PDF-folder .front-side {
+      z-index: 1;
+    }
+
+    .Live PDF-folder-container:hover .front-side {
+      transform: rotateX(-38deg) skewX(14deg);
+    }
+
+    .Live PDF-folder .tip {
+      background: linear-gradient(135deg, #E5252A, #B91C1C);
+      width: 72px;
+      height: 18px;
+      border-radius: 10px 10px 0 0;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.45);
+      position: absolute;
+      top: -9px;
+      left: 2px;
+      z-index: 2;
+    }
+
+    .Live PDF-folder .cover {
+      background: linear-gradient(135deg, #2A2A31 0%, #18181B 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: var(--folder-W);
+      height: var(--folder-H);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
+      border-radius: 10px;
+    }
+
+    @keyframes Live PDFFolderFloat {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-3d-wrap,
+      .panel-3d-wrap,
+      .Live PDF-folder {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-textmain min-h-screen flex flex-col antialiased selection:bg-pdfred selection:text-textmain font-sans">
+
+  <!-- Liquid Black Glass Pill Navbar -->
+  <header class="sticky top-3 sm:top-4 z-40 px-3 sm:px-6">
+    <div id="glassNavbar" class="liquid-glass-pill max-w-7xl mx-auto rounded-full px-4 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-pdfred inline-block shadow-[0_0_10px_rgba(229,37,42,0.85)]"></span>
+        <span class="font-bold text-base sm:text-lg tracking-tight text-textmain">Live PDF</span>
+        <span class="hidden sm:inline-block font-mono text-[11px] text-zinc-300 border border-white/15 bg-white/[0.05] px-2.5 py-0.5 rounded-full">
+          11 / PDF → DOCX
+        </span>
       </a>
-      <a href="index.html" class="text-sm font-medium text-stone-600 hover:text-coral flex items-center gap-1.5 transition">
-        <i data-lucide="arrow-left" class="w-4 h-4"></i>
-        All Tools
+      <a href="index.html" class="text-xs sm:text-sm font-medium text-zinc-200 hover:text-textmain flex items-center gap-1.5 transition shrink-0">
+        <i data-lucide="arrow-left" class="w-4 h-4 text-pdfred"></i>
+        <span>Tool Directory</span>
       </a>
     </div>
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="text-center mb-7">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-coral-light text-coral text-xs font-semibold mb-3 border border-coral/20">
-        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-        100% Client-Side • Layout + OCR • Editable Word (.docx)
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="hero-3d-wrap text-center mb-7">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] text-zinc-200 font-mono text-[11px] font-medium mb-3 border border-white/15">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-pdfred"></i>
+        <span>100% Client-Side • Layout + OCR • Editable Word (.docx)</span>
       </div>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">PDF to Word Converter</h1>
-      <p class="text-stone-600 mt-1.5 text-sm sm:text-base max-w-2xl mx-auto">
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-textmain tracking-tight">PDF to Word Converter</h1>
+      <p class="text-zinc-300 mt-1.5 sm:mt-2 text-xs sm:text-base max-w-2xl mx-auto leading-relaxed">
         Convert text and scanned PDFs into structured, editable Word (.docx) documents with headings, lists, and tables preserved.
       </p>
     </div>
 
     <!-- Status Alert -->
-    <div id="statusAlert" class="hidden max-w-4xl mx-auto mb-6 p-4 rounded-2xl text-sm font-medium"></div>
+    <div id="statusAlert" class="hidden max-w-4xl mx-auto mb-6 p-4 rounded-xl border border-white/15 liquid-glass text-sm font-medium text-textmain"></div>
 
     <!-- Dropzone -->
-    <div id="dropzone" class="max-w-3xl mx-auto bg-white border-2 border-dashed border-stone-300 rounded-3xl p-10 sm:p-12 text-center cursor-pointer transition hover:border-coral shadow-sm">
+    <div id="dropzone" class="panel-3d-wrap max-w-3xl mx-auto Live PDF-folder-container text-center">
       <input id="fileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
-      <div class="w-16 h-16 rounded-2xl bg-coral-light text-coral flex items-center justify-center mx-auto mb-4">
-        <i data-lucide="file-text" class="w-8 h-8"></i>
+      <div class="Live PDF-folder" aria-hidden="true">
+        <div class="front-side">
+          <div class="tip"></div>
+          <div class="cover"></div>
+        </div>
+        <div class="back-side cover"></div>
       </div>
-      <h2 class="text-xl font-bold text-stone-900">Drop your PDF file here</h2>
-      <p class="text-sm text-stone-500 mt-1.5 mb-6">or click to choose a PDF from your device</p>
-      <button type="button" onclick="document.getElementById('fileInput').click()" class="px-6 py-3 rounded-2xl bg-coral hover:bg-coral-dark text-white text-sm font-bold transition shadow-md shadow-coral/20 inline-flex items-center gap-2">
+      <h2 class="text-base sm:text-xl font-bold text-textmain">Drop your PDF file here</h2>
+      <p class="text-xs sm:text-sm text-zinc-400">or click to choose a PDF from your device</p>
+      <button type="button" onclick="document.getElementById('fileInput').click()" class="mt-2 px-6 py-2.5 sm:py-3 rounded-full bg-pdfred hover:bg-pdfred-hover text-textmain text-xs sm:text-sm font-semibold transition shadow-[0_12px_28px_-8px_rgba(229,37,42,0.55)] inline-flex items-center gap-2">
         <i data-lucide="upload" class="w-4 h-4"></i>
-        Select PDF File
+        <span>Select PDF File</span>
       </button>
     </div>
 
     <!-- Workspace -->
-    <div id="workspaceSection" class="hidden bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-8 shadow-sm space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-stone-100">
+    <div id="workspaceSection" class="panel-3d-wrap hidden liquid-glass rounded-2xl p-5 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div class="min-w-0">
-          <h2 id="fileNameDisplay" class="font-bold text-stone-900 text-base truncate">document.pdf</h2>
-          <p id="fileStatsDisplay" class="text-xs text-stone-500 mt-0.5">0 pages • 0 words</p>
+          <h2 id="fileNameDisplay" class="font-bold text-textmain text-sm sm:text-base truncate">document.pdf</h2>
+          <p id="fileStatsDisplay" class="font-mono text-xs text-zinc-400 mt-0.5">0 pages • 0 words</p>
         </div>
-        <div class="flex items-center gap-3">
-          <button id="reconvertBtn" type="button" class="px-3.5 py-2 rounded-xl bg-coral-light hover:bg-coral/15 text-coral text-xs font-bold flex items-center gap-1.5 transition">
+        <div class="flex items-center gap-2.5">
+          <button id="reconvertBtn" type="button" class="px-3.5 py-2 rounded-xl bg-pdfred/20 hover:bg-pdfred border border-pdfred/40 text-textmain text-xs font-semibold inline-flex items-center gap-1.5 transition">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             <span>Re-convert</span>
           </button>
-          <button id="changeFileBtn" type="button" class="text-xs font-semibold text-stone-500 hover:text-coral transition">
+          <button id="changeFileBtn" type="button" class="text-xs font-mono font-semibold text-zinc-300 hover:text-pdfred transition">
             Change PDF
           </button>
         </div>
@@ -95,10 +353,10 @@
       <!-- Conversion Options -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div>
-          <label for="conversionModeSelect" class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">
+          <label for="conversionModeSelect" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
             Extraction Mode
           </label>
-          <select id="conversionModeSelect" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs font-semibold text-stone-800 focus:outline-none focus:border-coral">
+          <select id="conversionModeSelect" class="w-full px-3 py-2.5 rounded-xl border border-white/15 bg-bgmain/85 text-xs font-semibold text-textmain focus:outline-none focus:border-pdfred">
             <option value="auto" selected>Smart Layout + OCR (Best)</option>
             <option value="native">Fast Text &amp; Layout Only</option>
             <option value="ocr">Full OCR Scan (Scanned PDFs)</option>
@@ -106,17 +364,17 @@
         </div>
 
         <div>
-          <label for="pageRangeInput" class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">
+          <label for="pageRangeInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
             Page Range (Optional)
           </label>
-          <input id="pageRangeInput" type="text" placeholder="All (e.g. 1-3, 5)" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs font-semibold text-stone-800 focus:outline-none focus:border-coral" />
+          <input id="pageRangeInput" type="text" placeholder="All (e.g. 1-3, 5)" class="w-full px-3 py-2.5 rounded-xl border border-white/15 bg-bgmain/85 text-xs font-mono font-semibold text-textmain placeholder:text-zinc-500 focus:outline-none focus:border-pdfred" />
         </div>
 
         <div>
-          <label for="fontFamilySelect" class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">
+          <label for="fontFamilySelect" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
             Word Font
           </label>
-          <select id="fontFamilySelect" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs font-semibold text-stone-800 focus:outline-none focus:border-coral">
+          <select id="fontFamilySelect" class="w-full px-3 py-2.5 rounded-xl border border-white/15 bg-bgmain/85 text-xs font-semibold text-textmain focus:outline-none focus:border-pdfred">
             <option value="Calibri" selected>Calibri</option>
             <option value="Arial">Arial</option>
             <option value="Georgia">Georgia</option>
@@ -126,30 +384,30 @@
       </div>
 
       <!-- Progress Bar -->
-      <div id="progressBox" class="hidden bg-stone-50 border border-stone-200/80 rounded-2xl p-4 space-y-2">
-        <div class="flex items-center justify-between text-xs font-bold text-stone-700">
+      <div id="progressBox" class="hidden bg-bgmain/80 border border-white/15 rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between font-mono text-xs font-bold text-zinc-200">
           <span id="progressLabel">Converting PDF...</span>
-          <span id="progressPct" class="text-coral">0%</span>
+          <span id="progressPct" class="text-pdfred">0%</span>
         </div>
-        <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
-          <div id="progressBar" class="h-full w-0 bg-coral transition-all duration-200"></div>
+        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full w-0 bg-pdfred transition-all duration-200"></div>
         </div>
       </div>
 
       <!-- Formatting Toggles -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-stone-50 border border-stone-200/80 text-xs font-semibold text-stone-700 cursor-pointer">
-          <input id="preserveHeadingsCheck" type="checkbox" checked class="rounded text-coral focus:ring-coral" />
+        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-bgmain/80 border border-white/15 text-xs font-semibold text-zinc-200 cursor-pointer">
+          <input id="preserveHeadingsCheck" type="checkbox" checked class="rounded accent-[#E5252A]" />
           <span>Detect headings &amp; bullet lists</span>
         </label>
 
-        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-stone-50 border border-stone-200/80 text-xs font-semibold text-stone-700 cursor-pointer">
-          <input id="preserveTablesCheck" type="checkbox" checked class="rounded text-coral focus:ring-coral" />
+        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-bgmain/80 border border-white/15 text-xs font-semibold text-zinc-200 cursor-pointer">
+          <input id="preserveTablesCheck" type="checkbox" checked class="rounded accent-[#E5252A]" />
           <span>Convert aligned rows into Word tables</span>
         </label>
 
-        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-stone-50 border border-stone-200/80 text-xs font-semibold text-stone-700 cursor-pointer">
-          <input id="pageBreaksCheck" type="checkbox" checked class="rounded text-coral focus:ring-coral" />
+        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-bgmain/80 border border-white/15 text-xs font-semibold text-zinc-200 cursor-pointer">
+          <input id="pageBreaksCheck" type="checkbox" checked class="rounded accent-[#E5252A]" />
           <span>Keep page breaks between PDF pages</span>
         </label>
       </div>
@@ -157,51 +415,57 @@
       <!-- View Switcher: Visual Word Preview vs Raw Editable Text -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
-          <div class="inline-flex bg-stone-100 p-1 rounded-xl text-xs font-bold">
-            <button id="previewTabBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-white text-stone-900 shadow-sm transition">
+          <div class="inline-flex bg-bgmain/90 border border-white/15 p-1 rounded-xl text-xs font-bold">
+            <button id="previewTabBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-pdfred text-textmain shadow-sm transition">
               Document Preview
             </button>
-            <button id="editTextTabBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition">
+            <button id="editTextTabBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-zinc-300 hover:text-textmain transition">
               Edit Text
             </button>
           </div>
-          <span id="charCountLabel" class="text-xs text-stone-400">0 characters</span>
+          <span id="charCountLabel" class="font-mono text-xs text-zinc-400">0 characters</span>
         </div>
 
         <!-- Visual Document Preview -->
-        <div id="visualPreviewPanel" class="bg-stone-50/70 border border-stone-200 rounded-2xl p-5 sm:p-7 max-h-[460px] overflow-y-auto space-y-4">
-          <p class="text-stone-400 text-sm italic">Converted Word preview will appear here.</p>
+        <div id="visualPreviewPanel" class="bg-bgmain/80 border border-white/15 rounded-2xl p-5 sm:p-7 max-h-[460px] overflow-y-auto space-y-4 text-zinc-200">
+          <p class="text-zinc-500 text-sm italic">Converted Word preview will appear here.</p>
         </div>
 
         <!-- Editable Text Fallback -->
         <textarea
           id="rawEditorTextarea"
           rows="14"
-          class="hidden w-full p-4 rounded-2xl border border-stone-200 bg-stone-50/70 text-sm text-stone-800 leading-relaxed focus:bg-white focus:outline-none focus:border-coral"
+          class="hidden w-full p-4 rounded-2xl border border-white/15 bg-bgmain/85 text-sm text-textmain leading-relaxed placeholder:text-zinc-500 focus:bg-cardbg focus:outline-none focus:border-pdfred transition"
           placeholder="Edit extracted text here..."
         ></textarea>
       </div>
 
       <!-- Output Filename & Download -->
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2 border-t border-stone-100">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-3 border-t border-white/10">
         <div class="flex-1 max-w-sm">
-          <label for="outputFilename" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">
-            Output Word Filename
-          </label>
-          <div class="flex items-center">
-            <input id="outputFilename" type="text" value="freepdf-converted" class="w-full px-3.5 py-2.5 rounded-l-xl border border-stone-300 text-sm focus:outline-none focus:border-coral" />
-            <span class="px-3 py-2.5 bg-stone-100 border border-l-0 border-stone-300 rounded-r-xl text-sm text-stone-500">.docx</span>
+          <div class="flex items-stretch">
+            <div class="Live PDF-input-box flex-1">
+              <input id="outputFilename" type="text" value="Live PDF-converted" />
+              <span>Output Word Filename :</span>
+            </div>
+            <span class="px-3.5 flex items-center bg-bgmain/90 border border-white/15 rounded-r-[8px] font-mono text-xs text-zinc-300">.docx</span>
           </div>
         </div>
 
-        <button id="downloadDocxBtn" type="button" class="px-6 py-3.5 rounded-2xl bg-coral hover:bg-coral-dark text-white font-bold text-sm sm:text-base transition shadow-md shadow-coral/20 flex items-center justify-center gap-2">
-          <i data-lucide="file-down" class="w-5 h-5"></i>
+        <button id="downloadDocxBtn" type="button" class="px-6 py-3.5 rounded-full bg-pdfred hover:bg-pdfred-hover text-textmain font-semibold text-sm sm:text-base transition shadow-[0_12px_28px_-8px_rgba(229,37,42,0.55),inset_0_1px_0_rgba(255,255,255,0.28)] flex items-center justify-center gap-2">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
           <span>Download Word (.docx)</span>
         </button>
       </div>
     </div>
   </main>
 
+  <script>
+    const glassNavbar = document.getElementById('glassNavbar');
+    window.addEventListener('scroll', () => {
+      glassNavbar?.classList.toggle('is-scrolled', window.scrollY > 12);
+    }, { passive: true });
+  </script>
   <script type="module" src="js/tools/pdf-to-word.js"></script>
 </body>
 </html>

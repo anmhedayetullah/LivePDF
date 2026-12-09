@@ -298,7 +298,7 @@ protectPdfBtn.addEventListener('click', async () => {
     const verifiedDoc = await verifyTask.promise;
     await verifiedDoc.destroy();
 
-    const rawName = outputFilenameInput.value.trim() || 'freepdf-protected';
+    const rawName = outputFilenameInput.value.trim() || 'Live PDF-protected';
     const cleanName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
 
     downloadBlob(encryptedBytes, cleanName);

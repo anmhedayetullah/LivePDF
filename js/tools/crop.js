@@ -495,7 +495,7 @@ cropPdfBtn.addEventListener('click', async () => {
     });
 
     const croppedBytes = await pdfDoc.save();
-    const rawName = outputFilenameInput.value.trim() || 'freepdf-cropped';
+    const rawName = outputFilenameInput.value.trim() || 'Live PDF-cropped';
     const cleanName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
 
     downloadBlob(croppedBytes, cleanName);

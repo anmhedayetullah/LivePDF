@@ -804,7 +804,7 @@ downloadDocxBtn.addEventListener('click', async () => {
     }
 
     const doc = new Document({
-      creator: 'FreePDF',
+      creator: 'Live PDF',
       title: fileNameDisplay.textContent || 'Converted Document',
       sections: [
         {
@@ -817,7 +817,7 @@ downloadDocxBtn.addEventListener('click', async () => {
     });
 
     const blob = await Packer.toBlob(doc);
-    const rawName = outputFilenameInput.value.trim() || 'freepdf-converted';
+    const rawName = outputFilenameInput.value.trim() || 'Live PDF-converted';
     const cleanName = rawName.endsWith('.docx') ? rawName : `${rawName}.docx`;
 
     downloadBlob(blob, cleanName);

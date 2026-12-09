@@ -190,7 +190,7 @@ async function handleFilesSelected(files) {
       });
     }
 
-    if (imagesQueue.length === 1 && (!outputFilenameInput.value || outputFilenameInput.value === 'freepdf-images')) {
+    if (imagesQueue.length === 1 && (!outputFilenameInput.value || outputFilenameInput.value === 'Live PDF-images')) {
       outputFilenameInput.value = imagesQueue[0].name.replace(/\.[^.]+$/, '');
     }
 
@@ -401,7 +401,7 @@ generatePdfBtn.addEventListener('click', async () => {
     }
 
     const pdfBytes = await pdfDoc.save();
-    const rawName = outputFilenameInput.value.trim() || 'freepdf-images';
+    const rawName = outputFilenameInput.value.trim() || 'Live PDF-images';
     const cleanName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
 
     downloadBlob(pdfBytes, cleanName);

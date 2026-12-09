@@ -380,7 +380,7 @@ downloadTxtBtn.addEventListener('click', () => {
     showAlert('There is no text to download.');
     return;
   }
-  const rawName = outputFilenameInput.value.trim() || 'freepdf-extracted';
+  const rawName = outputFilenameInput.value.trim() || 'Live PDF-extracted';
   const cleanName = rawName.endsWith('.txt') ? rawName : `${rawName}.txt`;
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
   downloadBlob(blob, cleanName);

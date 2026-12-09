@@ -503,7 +503,7 @@ applyNumbersBtn.addEventListener('click', async () => {
     });
 
     const outBytes = await pdfDoc.save();
-    const rawName = outputFilenameInput.value.trim() || 'freepdf-numbered';
+    const rawName = outputFilenameInput.value.trim() || 'Live PDF-numbered';
     const cleanName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
 
     downloadBlob(outBytes, cleanName);

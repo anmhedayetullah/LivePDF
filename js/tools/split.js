@@ -313,7 +313,7 @@ splitBtn.addEventListener('click', async () => {
 
   try {
     const srcDoc = await PDFLib.PDFDocument.load(pdfBytes);
-    const prefix = (outputPrefixInput.value.trim() || 'freepdf-split').replace(/\.pdf$/i, '');
+    const prefix = (outputPrefixInput.value.trim() || 'Live PDF-split').replace(/\.pdf$/i, '');
     generatedSplits = [];
 
     for (let i = 0; i < splitGroups.length; i++) {
@@ -391,7 +391,7 @@ async function downloadAllAsZip() {
     zip.file(item.filename, item.bytes);
   });
   const zipBlob = await zip.generateAsync({ type: 'uint8array' });
-  const prefix = (outputPrefixInput.value.trim() || 'freepdf-split').replace(/\.pdf$/i, '');
+  const prefix = (outputPrefixInput.value.trim() || 'Live PDF-split').replace(/\.pdf$/i, '');
   downloadBlob(zipBlob, `${prefix}.zip`, 'application/zip');
 }
 

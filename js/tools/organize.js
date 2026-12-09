@@ -348,7 +348,7 @@ saveOrganizedBtn.addEventListener('click', async () => {
     }
 
     const finalBytes = await outDoc.save();
-    const rawName = outputFilenameInput.value.trim() || 'freepdf-organized';
+    const rawName = outputFilenameInput.value.trim() || 'Live PDF-organized';
     const cleanName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
 
     downloadBlob(finalBytes, cleanName);
