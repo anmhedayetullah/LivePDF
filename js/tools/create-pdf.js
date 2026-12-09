@@ -20,6 +20,7 @@ const scanCountLabel = document.getElementById('scanCountLabel');
 const openCameraBtn = document.getElementById('openCameraBtn');
 const addScanImagesBtn = document.getElementById('addScanImagesBtn');
 const clearScanImagesBtn = document.getElementById('clearScanImagesBtn');
+const nativeCameraInput = document.getElementById('nativeCameraInput');
 const scanFileInput = document.getElementById('scanFileInput');
 const scanPagesGrid = document.getElementById('scanPagesGrid');
 const scanFilterBtns = document.querySelectorAll('.scan-filter-btn');
@@ -142,6 +143,19 @@ function escapeHtml(str) {
     .replaceAll('"', '&quot;');
 }
 
+function triggerPhoneCamera() {
+  hideAlert();
+  if (activeMode !== 'scan') setMode('scan');
+  stopCameraStream();
+
+  if (nativeCameraInput) {
+    nativeCameraInput.value = '';
+    nativeCameraInput.click();
+  } else {
+    startCameraStream(cameraFacing);
+  }
+}
+
 // Upload Choice Menu (Camera vs Storage)
 uploadChoiceTriggerBtn?.addEventListener('click', (e) => {
   e.preventDefault();
@@ -153,8 +167,7 @@ choiceTakePicBtn?.addEventListener('click', (e) => {
   e.preventDefault();
   e.stopPropagation();
   uploadSourceMenu?.classList.add('hidden');
-  if (activeMode !== 'scan') setMode('scan');
-  if (!isBusy) startCameraStream(cameraFacing);
+  if (!isBusy) triggerPhoneCamera();
 });
 
 choiceFromStorageBtn?.addEventListener('click', (e) => {
@@ -175,14 +188,14 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// Live Camera Stream Controls
+// Live Camera Stream Controls (Fallback if native camera input isn't used)
 function stopCameraStream() {
   if (cameraStream) {
     cameraStream.getTracks().forEach((t) => t.stop());
     cameraStream = null;
   }
-  cameraVideoEl.srcObject = null;
-  cameraViewBox.classList.add('hidden');
+  if (cameraVideoEl) cameraVideoEl.srcObject = null;
+  cameraViewBox?.classList.add('hidden');
 }
 
 async function startCameraStream(facing = cameraFacing) {
@@ -214,22 +227,28 @@ async function startCameraStream(facing = cameraFacing) {
   }
 }
 
-openCameraBtn.addEventListener('click', (e) => {
+openCameraBtn?.addEventListener('click', (e) => {
   e.preventDefault();
-  if (!isBusy) startCameraStream(cameraFacing);
+  if (!isBusy) triggerPhoneCamera();
 });
 
-switchCameraBtn.addEventListener('click', (e) => {
+nativeCameraInput?.addEventListener('change', (e) => {
+  const files = e.target.files ? Array.from(e.target.files) : [];
+  e.target.value = '';
+  if (files.length) handleScanFiles(files);
+});
+
+switchCameraBtn?.addEventListener('click', (e) => {
   e.preventDefault();
   if (!isBusy) startCameraStream(cameraFacing === 'environment' ? 'user' : 'environment');
 });
 
-closeCameraBtn.addEventListener('click', (e) => {
+closeCameraBtn?.addEventListener('click', (e) => {
   e.preventDefault();
   stopCameraStream();
 });
 
-snapPhotoBtn.addEventListener('click', async (e) => {
+snapPhotoBtn?.addEventListener('click', async (e) => {
   e.preventDefault();
   if (!cameraStream || isBusy) return;
 
@@ -383,7 +402,7 @@ function getCssFilterForScan() {
 }
 
 // Camera Document Image Upload & Clear All
-addScanImagesBtn.addEventListener('click', (e) => {
+addScanImagesBtn?.addEventListener('click', (e) => {
   e.preventDefault();
   if (!isBusy) {
     stopCameraStream();
@@ -409,6 +428,7 @@ function clearAllScans() {
   dragStartNorm = null;
   dragStartQuad = null;
   scanFileInput.value = '';
+  if (nativeCameraInput) nativeCameraInput.value = '';
   cropEditorBox.classList.add('hidden');
   cropSvgOverlay.innerHTML = '';
   cropHandlesLayer.innerHTML = '';
@@ -441,11 +461,14 @@ async function handleScanFiles(files) {
     if (!f) return false;
     const lower = f.name.toLowerCase();
     return (
-      ['image/jpeg', 'image/png', 'image/webp'].includes(f.type) ||
+      ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(f.type) ||
+      f.type.startsWith('image/') ||
       lower.endsWith('.jpg') ||
       lower.endsWith('.jpeg') ||
       lower.endsWith('.png') ||
-      lower.endsWith('.webp')
+      lower.endsWith('.webp') ||
+      lower.endsWith('.heic') ||
+      lower.endsWith('.heif')
     );
   });
 
@@ -466,7 +489,7 @@ async function handleScanFiles(files) {
       const dims = await loadDims(url);
       const entry = {
         id: makeId(),
-        name: file.name,
+        name: file.name || `Scan_Page_${scanPages.length + 1}.jpg`,
         url,
         width: dims.width,
         height: dims.height,
@@ -581,7 +604,7 @@ cropAndNextCameraBtn.addEventListener('click', (e) => {
   dragStartQuad = null;
   cropEditorBox.classList.add('hidden');
   renderScanGrid();
-  startCameraStream(cameraFacing);
+  triggerPhoneCamera();
 });
 
 function clamp01(val) {

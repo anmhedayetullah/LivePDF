@@ -111,13 +111,13 @@
       From Uiverse.io by saidbl1 - https://uiverse.io/saidbl1/green-bat-78
       MIT License, Copyright (c) saidbl1, saidbl1 (Said Belowahed), saidbl1 (Said Belowahed)
     */
-    .Live PDF-input-box {
+    .livepdf-input-box {
       position: relative;
       width: 100%;
     }
 
-    .Live PDF-input-box input,
-    .Live PDF-input-box textarea {
+    .livepdf-input-box input,
+    .livepdf-input-box textarea {
       width: 100%;
       padding: 15px 18px;
       outline: none;
@@ -129,19 +129,19 @@
       transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
     }
 
-    .Live PDF-input-box input::placeholder,
-    .Live PDF-input-box textarea::placeholder {
+    .livepdf-input-box input::placeholder,
+    .livepdf-input-box textarea::placeholder {
       color: #A1A1AA;
     }
 
-    .Live PDF-input-box input:focus,
-    .Live PDF-input-box textarea:focus {
+    .livepdf-input-box input:focus,
+    .livepdf-input-box textarea:focus {
       border-color: #E5252A;
       background-color: rgba(24, 24, 27, 0.85);
       box-shadow: 0 0 0 3px rgba(229, 37, 42, 0.18);
     }
 
-    .Live PDF-input-box > span {
+    .livepdf-input-box > span {
       position: absolute;
       left: 0;
       top: 0;
@@ -158,179 +158,20 @@
       transition: border-color 0.18s ease, color 0.18s ease;
     }
 
-    .Live PDF-input-box:focus-within > span {
+    .livepdf-input-box:focus-within > span {
       border-color: #E5252A;
       color: #F4F4F5;
     }
 
-    .Live PDF-input-box.is-grouped input {
+    .livepdf-input-box.is-grouped input {
       border-top-right-radius: 0;
       border-bottom-right-radius: 0;
       border-right: none;
     }
 
-    /*
-      From Uiverse.io by jamrockjones - https://uiverse.io/jamrockjones/black-wombat-19
-      MIT License, Copyright (c) 3bdel3ziz-T (3bdel3zizT), jamrockjones
-    */
-    .Live PDF-folder-container {
-      --transition: 350ms;
-      --folder-W: 112px;
-      --folder-H: 72px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-      padding: 12px 14px;
-      background:
-        radial-gradient(ellipse 65% 95% at 50% 0%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 70%),
-        linear-gradient(135deg, #1E1E24 0%, #111115 65%, #0D0D0F 100%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      box-shadow:
-        0 16px 34px -10px rgba(0, 0, 0, 0.88),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      min-height: calc(var(--folder-H) * 2.25);
-      width: 100%;
-      max-width: 340px;
-      margin: 0 auto;
-      position: relative;
-      transition: border-color var(--transition) ease, box-shadow var(--transition) ease;
-    }
-
-    .Live PDF-folder-container:hover {
-      border-color: rgba(229, 37, 42, 0.65);
-      box-shadow:
-        0 20px 40px -10px rgba(0, 0, 0, 0.92),
-        0 0 0 1px rgba(229, 37, 42, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.28);
-    }
-
-    .Live PDF-folder {
-      position: relative;
-      width: var(--folder-W);
-      height: var(--folder-H);
-      margin-top: 6px;
-      margin-bottom: 4px;
-      animation: Live PDFFolderFloat 2.6s infinite ease-in-out;
-      transition: transform var(--transition) ease;
-      transform-style: preserve-3d;
-    }
-
-    .Live PDF-folder:hover {
-      transform: scale(1.04);
-    }
-
-    .Live PDF-folder .front-side,
-    .Live PDF-folder .back-side {
-      position: absolute;
-      inset: 0;
-      transition: transform var(--transition);
-      transform-origin: bottom center;
-    }
-
-    .Live PDF-folder .back-side::before,
-    .Live PDF-folder .back-side::after {
-      content: "";
-      display: block;
-      background-color: #F4F4F5;
-      opacity: 0.24;
-      width: var(--folder-W);
-      height: var(--folder-H);
-      position: absolute;
-      transform-origin: bottom center;
-      border-radius: 12px;
-      transition: transform var(--transition) ease;
-      z-index: 0;
-    }
-
-    .Live PDF-folder-container:hover .back-side::before {
-      transform: rotateX(-5deg) skewX(5deg);
-    }
-
-    .Live PDF-folder-container:hover .back-side::after {
-      transform: rotateX(-15deg) skewX(12deg);
-    }
-
-    .Live PDF-folder .front-side {
-      z-index: 1;
-    }
-
-    .Live PDF-folder-container:hover .front-side {
-      transform: rotateX(-38deg) skewX(14deg);
-    }
-
-    .Live PDF-folder .tip {
-      background: linear-gradient(135deg, #E5252A, #B91C1C);
-      width: 72px;
-      height: 18px;
-      border-radius: 10px 10px 0 0;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.45);
-      position: absolute;
-      top: -9px;
-      left: 2px;
-      z-index: 2;
-    }
-
-    .Live PDF-folder .cover {
-      background: linear-gradient(135deg, #2A2A31 0%, #18181B 100%);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      width: var(--folder-W);
-      height: var(--folder-H);
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
-      border-radius: 10px;
-    }
-
-    .Live PDF-custom-file-upload {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #F4F4F5;
-      text-align: center;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 10px;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
-      cursor: pointer;
-      transition: background var(--transition) ease, border-color var(--transition) ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      padding: 8px 14px;
-      position: relative;
-      z-index: 5;
-    }
-
-    .Live PDF-custom-file-upload:hover {
-      background: #E5252A;
-      border-color: #E5252A;
-      color: #F4F4F5;
-    }
-
-    .Live PDF-folder-hint {
-      font-size: 0.72rem;
-      line-height: 1.35;
-      color: #D4D4D8;
-      text-align: center;
-      position: relative;
-      z-index: 5;
-    }
-
-    @keyframes Live PDFFolderFloat {
-      0%, 100% {
-        transform: translateY(0px);
-      }
-      50% {
-        transform: translateY(-6px);
-      }
-    }
-
     @media (prefers-reduced-motion: reduce) {
       .hero-3d-wrap,
-      .panel-3d-wrap,
-      .Live PDF-folder {
+      .panel-3d-wrap {
         animation: none !important;
         transition: none !important;
         opacity: 1 !important;
@@ -344,14 +185,14 @@
   <!-- Liquid Black Glass Pill Navbar -->
   <header class="sticky top-3 sm:top-4 z-40 px-3 sm:px-6">
     <div id="glassNavbar" class="liquid-glass-pill max-w-6xl mx-auto rounded-full px-4 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-3">
-      <a href="index" class="flex items-center gap-2 sm:gap-2.5 shrink-0 group">
+      <a href="index.html" class="flex items-center gap-2 sm:gap-2.5 shrink-0 group">
         <span class="w-2.5 h-2.5 rounded-full bg-pdfred inline-block shadow-[0_0_10px_rgba(229,37,42,0.85)]"></span>
         <span class="font-bold text-base sm:text-lg tracking-tight text-textmain">Live PDF</span>
         <span class="hidden sm:inline-block font-mono text-[11px] text-zinc-300 border border-white/15 bg-white/[0.05] px-2.5 py-0.5 rounded-full">
           01 / CREATE
         </span>
       </a>
-      <a href="index" class="text-xs sm:text-sm font-medium text-zinc-200 hover:text-textmain flex items-center gap-1.5 transition shrink-0">
+      <a href="index.html" class="text-xs sm:text-sm font-medium text-zinc-200 hover:text-textmain flex items-center gap-1.5 transition shrink-0">
         <i data-lucide="arrow-left" class="w-4 h-4 text-pdfred"></i>
         <span>Tool Directory</span>
       </a>
@@ -415,7 +256,7 @@
             From Uiverse.io by saidbl1 - https://uiverse.io/saidbl1/green-bat-78
             MIT License, Copyright (c) saidbl1, saidbl1 (Said Belowahed), saidbl1 (Said Belowahed)
           -->
-          <div class="Live PDF-input-box">
+          <div class="livepdf-input-box">
             <input
               id="docTitleInput"
               required=""
@@ -430,12 +271,12 @@
               From Uiverse.io by saidbl1 - https://uiverse.io/saidbl1/green-bat-78
               MIT License, Copyright (c) saidbl1, saidbl1 (Said Belowahed), saidbl1 (Said Belowahed)
             -->
-            <div class="Live PDF-input-box">
+            <div class="livepdf-input-box">
               <textarea
                 id="docBodyTextarea"
                 required=""
-                rows="13"
-                placeholder="Write or paste your content here...&#10;&#10;# Overview&#10;Enter your paragraphs here. Blank lines separate paragraphs.&#10;&#10;- First key point&#10;- Second key point"
+                rows="15"
+                placeholder="Write or paste your content here..."
                 class="leading-relaxed"
               ></textarea>
               <span>Body Text :</span>
@@ -468,78 +309,11 @@
             </div>
           </div>
 
+          <!-- Native phone camera capture input (opens device camera app directly) -->
+          <input id="nativeCameraInput" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" capture="environment" class="hidden" />
+
+          <!-- Storage multi-image picker input -->
           <input id="scanFileInput" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple class="hidden" />
-
-          <!-- Black-Themed Animated Folder File Upload (Adapted from Uiverse.io jamrockjones/black-wombat-19) -->
-          <div class="relative pt-1">
-            <!--
-              From Uiverse.io by jamrockjones - https://uiverse.io/jamrockjones/black-wombat-19
-              MIT License, Copyright (c) 3bdel3ziz-T (3bdel3zizT), jamrockjones
-            -->
-            <div class="Live PDF-folder-container">
-              <div class="Live PDF-folder" aria-hidden="true">
-                <div class="front-side">
-                  <div class="tip"></div>
-                  <div class="cover"></div>
-                </div>
-                <div class="back-side cover"></div>
-              </div>
-              <button id="uploadChoiceTriggerBtn" type="button" class="Live PDF-custom-file-upload">
-                <i data-lucide="upload" class="w-4 h-4 text-pdfred"></i>
-                <span>Upload a File</span>
-              </button>
-              <span class="Live PDF-folder-hint">Take photos with your camera or select images</span>
-            </div>
-
-            <!-- Choice Menu: Take Picture vs Upload from Storage -->
-            <div id="uploadSourceMenu" class="hidden mt-3 max-w-xs mx-auto rounded-xl bg-bgmain/95 border border-white/20 p-2 shadow-2xl space-y-1.5">
-              <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400 px-2 pt-0.5">Select Option</p>
-              <button id="choiceTakePicBtn" type="button" class="w-full px-3 py-2 rounded-lg bg-white/[0.05] hover:bg-pdfred text-textmain text-xs font-semibold transition flex items-center justify-between">
-                <span class="flex items-center gap-2">
-                  <i data-lucide="camera" class="w-4 h-4 text-pdfred"></i>
-                  <span>Take Picture</span>
-                </span>
-                <span class="font-mono text-[10px] text-zinc-300">Camera</span>
-              </button>
-              <button id="choiceFromStorageBtn" type="button" class="w-full px-3 py-2 rounded-lg bg-white/[0.05] hover:bg-white/15 text-textmain text-xs font-semibold transition flex items-center justify-between">
-                <span class="flex items-center gap-2">
-                  <i data-lucide="folder-open" class="w-4 h-4 text-pdfred"></i>
-                  <span>Upload from Storage</span>
-                </span>
-                <span class="font-mono text-[10px] text-zinc-300">Files</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Live Camera Viewfinder Box -->
-          <div id="cameraViewBox" class="hidden bg-bgmain/90 text-textmain rounded-xl border border-white/15 p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p class="font-mono text-xs uppercase tracking-wider text-pdfred">Live Camera — Snap Assignment Page</p>
-                <p class="text-xs text-zinc-300">Capture a page, free-crop all 4 corners/edges, add it, then snap the next page</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button id="switchCameraBtn" type="button" class="px-3 py-1.5 rounded-lg bg-cardbg hover:bg-zinc-800 border border-borderline text-xs font-semibold text-zinc-200 transition inline-flex items-center gap-1">
-                  <i data-lucide="switch-camera" class="w-3.5 h-3.5"></i>
-                  <span>Flip</span>
-                </button>
-                <button id="closeCameraBtn" type="button" class="px-3 py-1.5 rounded-lg bg-cardbg hover:bg-pdfred-hover border border-borderline text-xs font-semibold text-zinc-200 transition">
-                  Close Camera
-                </button>
-              </div>
-            </div>
-
-            <div class="relative w-full h-[320px] sm:h-[360px] bg-black rounded-xl border border-borderline overflow-hidden flex items-center justify-center">
-              <video id="cameraVideoEl" autoplay playsinline muted class="w-full h-full object-contain"></video>
-            </div>
-
-            <div class="flex justify-center pt-1">
-              <button id="snapPhotoBtn" type="button" class="px-6 py-3 rounded-xl bg-pdfred hover:bg-pdfred-hover text-textmain text-sm font-semibold transition inline-flex items-center gap-2">
-                <i data-lucide="aperture" class="w-4 h-4"></i>
-                <span>Capture Photo &amp; Free Crop</span>
-              </button>
-            </div>
-          </div>
 
           <!-- Scan Filter Bar -->
           <div class="flex flex-wrap items-center justify-between gap-3 bg-bgmain/80 border border-white/10 rounded-xl p-3.5">
@@ -669,7 +443,7 @@
             MIT License, Copyright (c) saidbl1, saidbl1 (Said Belowahed), saidbl1 (Said Belowahed)
           -->
           <div class="flex items-stretch">
-            <div class="Live PDF-input-box is-grouped flex-1">
+            <div class="livepdf-input-box is-grouped flex-1">
               <input id="outputFilename" required="" type="text" value="assignment-scan" />
               <span>File Name :</span>
             </div>
