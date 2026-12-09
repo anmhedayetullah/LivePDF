@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,123 +7,146 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            toonCream: '#FFFDF5',
-            toonInk: '#18181B',
-            toonCoral: '#FF5A5F',
-            toonSunny: '#FFD166',
-            toonMint: '#06D6A0',
-            toonSky: '#118AB2',
-            toonGrape: '#8338EC',
-            toonPeach: '#FF9F1C',
-            toonBerry: '#FF4D8D'
+            bgmain: '#0D0D0F',
+            cardbg: '#18181B',
+            borderline: '#27272A',
+            textmain: '#F4F4F5',
+            pdfred: {
+              DEFAULT: '#E5252A',
+              hover: '#B91C1C'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
           }
         }
       }
     };
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    .toon-glass-nav {
-      background: rgba(255, 253, 245, 0.82);
-      backdrop-filter: blur(14px) saturate(160%);
-      -webkit-backdrop-filter: blur(14px) saturate(160%);
-      border-bottom: 3px solid #18181B;
-      box-shadow: 0 4px 0 #18181B;
+    /*
+      From Uiverse.io by saidbl1 - https://uiverse.io/saidbl1/green-bat-78
+      MIT License, Copyright (c) saidbl1, saidbl1 (Said Belowahed), saidbl1 (Said Belowahed)
+    */
+    .freepdf-input-box {
+      position: relative;
+      width: 100%;
     }
 
-    .toon-box {
-      background-color: #FFFFFF;
-      border: 3px solid #18181B;
-      box-shadow: 4px 4px 0 #18181B;
-    }
-
-    .toon-btn {
-      border: 2.5px solid #18181B;
-      box-shadow: 3px 3px 0 #18181B;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-    }
-
-    .toon-btn:hover {
-      transform: translate3d(-1px, -1px, 0);
-      box-shadow: 4px 4px 0 #18181B;
-    }
-
-    .toon-btn:active {
-      transform: translate3d(2px, 2px, 0);
-      box-shadow: 1px 1px 0 #18181B;
-    }
-
-    .toon-input {
-      background-color: #FFFDF5;
-      color: #18181B;
-      border: 2.5px solid #18181B;
-      box-shadow: 2px 2px 0 #18181B;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-    }
-
-    .toon-input:focus {
+    .freepdf-input-box input,
+    .freepdf-input-box textarea {
+      width: 100%;
+      padding: 15px 20px;
       outline: none;
-      background-color: #FFF8DB;
-      box-shadow: 4px 4px 0 #18181B;
+      background: transparent;
+      border-radius: 5px;
+      color: #F4F4F5;
+      border: 1px solid #27272A;
+      font-size: 0.95rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .freepdf-input-box input:focus,
+    .freepdf-input-box textarea:focus {
+      border-color: #E5252A;
+      background-color: rgba(24, 24, 27, 0.55);
+      box-shadow: 0 0 0 3px rgba(229, 37, 42, 0.14);
+    }
+
+    .freepdf-input-box > span {
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      transform: translateX(14px) translateY(-7.5px);
+      padding: 0 6px 1px 5px;
+      border-radius: 2px;
+      background: #18181B;
+      letter-spacing: 1px;
+      border: 1px solid #27272A;
+      color: #F4F4F5;
+      pointer-events: none;
+      transition: border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .freepdf-input-box:focus-within > span {
+      border-color: #E5252A;
+      color: #F4F4F5;
+    }
+
+    .freepdf-input-box.is-grouped input {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      border-right: none;
+    }
+
+    .top-bar {
+      background: rgba(13, 13, 15, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid #27272A;
     }
   </style>
 </head>
-<body class="bg-toonCream text-toonInk min-h-screen flex flex-col antialiased selection:bg-toonSunny selection:text-toonInk">
+<body class="bg-bgmain text-textmain min-h-screen flex flex-col antialiased selection:bg-pdfred selection:text-textmain font-sans">
 
-  <!-- Glassy Cartoon Navbar -->
-  <header class="toon-glass-nav sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+  <!-- Studio Navbar -->
+  <header class="top-bar sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <a href="index.html" class="flex items-center gap-2.5 group">
-        <div class="w-9 h-9 rounded-xl bg-toonCoral text-white border-2 border-toonInk shadow-[2px_2px_0_#18181B] flex items-center justify-center transition-transform duration-150 group-hover:scale-105 group-hover:-rotate-3">
-          <i data-lucide="file-stack" class="w-5 h-5"></i>
-        </div>
-        <span class="font-black text-xl tracking-tight text-toonInk">
-          Free<span class="text-toonCoral">PDF</span>
+        <span class="w-2.5 h-2.5 rounded-full bg-pdfred inline-block"></span>
+        <span class="font-bold text-lg tracking-tight text-textmain">FreePDF</span>
+        <span class="hidden sm:inline-block font-mono text-[11px] text-zinc-500 border border-borderline px-2 py-0.5 rounded">
+          01 / CREATE
         </span>
       </a>
-      <a href="index.html" class="toon-btn px-3.5 py-1.5 rounded-xl bg-toonSunny text-toonInk text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+      <a href="index.html" class="text-sm font-medium text-zinc-400 hover:text-textmain flex items-center gap-1.5 transition">
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
-        All Tools
+        Tool Directory
       </a>
     </div>
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="text-center mb-7">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-toonSunny text-toonInk text-xs font-extrabold mb-3 border-2 border-toonInk shadow-[3px_3px_0_#18181B]">
-        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-toonCoral"></i>
-        100% Client-Side • Free-Form 4-Corner &amp; Edge Crop • Live Camera • Zero White Border
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+    <div class="pb-8 mb-8 border-b border-borderline flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-widest text-pdfred mb-2">
+          Local Browser Authoring &amp; Scan
+        </p>
+        <h1 class="text-3xl sm:text-4xl font-bold text-textmain tracking-tight">Create PDF</h1>
+        <p class="text-zinc-400 mt-2 text-sm sm:text-base max-w-2xl">
+          Snap or select assignment pages, drag any corner independently to match angled edges, move or resize freely, and export a clean borderless PDF.
+        </p>
       </div>
-      <h1 class="text-3xl sm:text-4xl font-black text-toonInk tracking-tight">
-        Create <span class="inline-block px-3 py-0.5 rounded-2xl bg-toonSky text-white border-[3px] border-toonInk shadow-[4px_4px_0_#18181B] -rotate-1">PDF</span>
-      </h1>
-      <p class="text-zinc-700 font-medium mt-2.5 text-sm sm:text-base max-w-2xl mx-auto">
-        Snap or select assignment pages, drag any corner independently to match angled edges, move or resize freely, and export a clean borderless PDF.
-      </p>
-    </div>
 
-    <!-- Status Alert -->
-    <div id="statusAlert" class="hidden max-w-4xl mx-auto mb-6 p-4 rounded-2xl border-[2.5px] border-toonInk shadow-[3px_3px_0_#18181B] bg-toonSunny text-toonInk text-sm font-bold"></div>
-
-    <!-- Mode Switcher -->
-    <div class="flex justify-center mb-6">
-      <div class="inline-flex bg-white border-[3px] border-toonInk shadow-[4px_4px_0_#18181B] p-1.5 rounded-2xl gap-1.5">
-        <button id="modeTextBtn" type="button" class="px-5 py-2.5 rounded-xl bg-toonCoral text-white border-2 border-toonInk shadow-[2px_2px_0_#18181B] text-xs sm:text-sm font-extrabold transition flex items-center gap-2">
+      <!-- Mode Switcher -->
+      <div class="inline-flex bg-cardbg border border-borderline p-1 rounded-xl gap-1 shrink-0">
+        <button id="modeTextBtn" type="button" class="px-4 py-2 rounded-lg bg-pdfred text-textmain text-xs sm:text-sm font-semibold transition flex items-center gap-2">
           <i data-lucide="file-text" class="w-4 h-4"></i>
           <span>Text Document</span>
         </button>
-        <button id="modeScanBtn" type="button" class="px-5 py-2.5 rounded-xl bg-toonCream hover:bg-toonSunny text-toonInk border-2 border-toonInk text-xs sm:text-sm font-extrabold transition flex items-center gap-2">
+        <button id="modeScanBtn" type="button" class="px-4 py-2 rounded-lg text-zinc-400 hover:text-textmain hover:bg-zinc-800/70 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
           <i data-lucide="scan-line" class="w-4 h-4"></i>
           <span>Camera Document Scan</span>
         </button>
       </div>
     </div>
+
+    <!-- Status Alert -->
+    <div id="statusAlert" class="hidden max-w-4xl mx-auto mb-6 p-4 rounded-xl border border-borderline bg-cardbg text-sm font-medium text-textmain"></div>
 
     <!-- Editor + Settings Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -132,69 +155,74 @@
       <div class="lg:col-span-8 space-y-6">
 
         <!-- TEXT MODE PANEL -->
-        <div id="textModePanel" class="toon-box rounded-3xl p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-toonInk">
+        <div id="textModePanel" class="bg-cardbg rounded-2xl border border-borderline p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-borderline">
             <div>
-              <h2 class="font-black text-toonInk text-base">Document Content</h2>
-              <p id="docStatsLabel" class="text-xs font-bold text-zinc-600 mt-0.5">0 words • 0 characters</p>
+              <h2 class="font-semibold text-textmain text-base">Document Content</h2>
+              <p id="docStatsLabel" class="font-mono text-xs text-zinc-400 mt-0.5">0 words • 0 characters</p>
             </div>
             <div class="flex items-center gap-2">
-              <button id="insertBulletBtn" type="button" class="toon-btn px-3 py-1.5 rounded-xl bg-toonMint text-toonInk text-xs font-extrabold">
+              <button id="insertBulletBtn" type="button" class="px-3 py-1.5 rounded-lg bg-bgmain hover:bg-zinc-800 border border-borderline text-zinc-200 text-xs font-mono transition">
                 + Bullet
               </button>
-              <button id="clearEditorBtn" type="button" class="toon-btn px-3 py-1.5 rounded-xl bg-toonSunny hover:bg-toonCoral hover:text-white text-toonInk text-xs font-extrabold">
+              <button id="clearEditorBtn" type="button" class="px-3 py-1.5 rounded-lg bg-bgmain hover:bg-pdfred-hover border border-borderline text-zinc-300 hover:text-textmain text-xs font-mono transition">
                 Clear
               </button>
             </div>
           </div>
 
-          <div>
-            <label for="docTitleInput" class="block text-xs font-black uppercase tracking-wider text-toonInk mb-1.5">
-              Document Title (Optional)
-            </label>
+          <!--
+            From Uiverse.io by saidbl1 - https://uiverse.io/saidbl1/green-bat-78
+            MIT License, Copyright (c) saidbl1, saidbl1 (Said Belowahed), saidbl1 (Said Belowahed)
+          -->
+          <div class="freepdf-input-box">
             <input
               id="docTitleInput"
+              required=""
               type="text"
               placeholder="e.g. Assignment or Lab Report"
-              class="toon-input w-full px-4 py-2.5 rounded-xl text-sm font-bold text-toonInk"
             />
+            <span>Document Title :</span>
           </div>
 
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="docBodyTextarea" class="block text-xs font-black uppercase tracking-wider text-toonInk">
-                Body Text
-              </label>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-toonSunny/70 border border-toonInk text-toonInk">
-                Use "# " for headings, "- " for bullets
-              </span>
+          <div class="space-y-2">
+            <!--
+              From Uiverse.io by saidbl1 - https://uiverse.io/saidbl1/green-bat-78
+              MIT License, Copyright (c) saidbl1, saidbl1 (Said Belowahed), saidbl1 (Said Belowahed)
+            -->
+            <div class="freepdf-input-box">
+              <textarea
+                id="docBodyTextarea"
+                required=""
+                rows="14"
+                placeholder="Write or paste your content here...&#10;&#10;# Overview&#10;Enter your paragraphs here. Blank lines separate paragraphs.&#10;&#10;- First key point&#10;- Second key point"
+                class="leading-relaxed"
+              ></textarea>
+              <span>Body Text :</span>
             </div>
-            <textarea
-              id="docBodyTextarea"
-              rows="15"
-              placeholder="Write or paste your content here...&#10;&#10;# Overview&#10;Enter your paragraphs here. Blank lines separate paragraphs.&#10;&#10;- First key point&#10;- Second key point"
-              class="toon-input w-full p-4 rounded-2xl text-sm font-medium text-toonInk leading-relaxed"
-            ></textarea>
+            <div class="text-right">
+              <span class="font-mono text-[11px] text-zinc-500">Use "# " for headings, "- " for bullets</span>
+            </div>
           </div>
         </div>
 
         <!-- CAMERA DOCUMENT SCAN MODE PANEL -->
-        <div id="scanModePanel" class="hidden toon-box rounded-3xl p-6 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-toonInk">
+        <div id="scanModePanel" class="hidden bg-cardbg rounded-2xl border border-borderline p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-borderline">
             <div>
-              <h2 class="font-black text-toonInk text-base">Document Pages</h2>
-              <p id="scanCountLabel" class="text-xs font-bold text-zinc-600 mt-0.5">0 scanned pages</p>
+              <h2 class="font-semibold text-textmain text-base">Document Pages</h2>
+              <p id="scanCountLabel" class="font-mono text-xs text-zinc-400 mt-0.5">0 scanned pages</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button id="openCameraBtn" type="button" class="toon-btn px-3.5 py-2 rounded-xl bg-toonSky text-white text-xs font-extrabold inline-flex items-center gap-1.5">
-                <i data-lucide="camera" class="w-3.5 h-3.5 text-toonSunny"></i>
+              <button id="openCameraBtn" type="button" class="px-3.5 py-2 rounded-lg bg-bgmain hover:bg-zinc-800 border border-borderline text-textmain text-xs font-semibold transition inline-flex items-center gap-1.5">
+                <i data-lucide="camera" class="w-3.5 h-3.5 text-pdfred"></i>
                 <span>Use Camera</span>
               </button>
-              <button id="addScanImagesBtn" type="button" class="toon-btn px-3.5 py-2 rounded-xl bg-toonCoral text-white text-xs font-extrabold inline-flex items-center gap-1.5">
+              <button id="addScanImagesBtn" type="button" class="px-3.5 py-2 rounded-lg bg-pdfred hover:bg-pdfred-hover text-textmain text-xs font-semibold transition inline-flex items-center gap-1.5">
                 <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
                 <span>Add Images</span>
               </button>
-              <button id="clearScanImagesBtn" type="button" class="toon-btn px-3 py-2 rounded-xl bg-toonSunny text-xs font-extrabold text-toonInk">
+              <button id="clearScanImagesBtn" type="button" class="px-2.5 py-2 text-xs font-mono text-zinc-400 hover:text-pdfred transition">
                 Clear All
               </button>
             </div>
@@ -203,29 +231,29 @@
           <input id="scanFileInput" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple class="hidden" />
 
           <!-- Live Camera Viewfinder Box -->
-          <div id="cameraViewBox" class="hidden bg-toonInk text-white rounded-2xl border-[3px] border-toonInk shadow-[4px_4px_0_#FF5A5F] p-4 space-y-3">
+          <div id="cameraViewBox" class="hidden bg-bgmain text-textmain rounded-xl border border-borderline p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p class="text-xs font-black uppercase tracking-wider text-toonSunny">Live Camera — Snap Assignment Page</p>
-                <p class="text-xs text-zinc-300">Capture a page, free-crop all 4 corners/edges, add it, then snap the next page</p>
+                <p class="font-mono text-xs uppercase tracking-wider text-pdfred">Live Camera — Snap Assignment Page</p>
+                <p class="text-xs text-zinc-400">Capture a page, free-crop all 4 corners/edges, add it, then snap the next page</p>
               </div>
               <div class="flex items-center gap-2">
-                <button id="switchCameraBtn" type="button" class="toon-btn px-3 py-1.5 rounded-xl bg-toonSky text-xs font-extrabold text-white inline-flex items-center gap-1">
+                <button id="switchCameraBtn" type="button" class="px-3 py-1.5 rounded-lg bg-cardbg hover:bg-zinc-800 border border-borderline text-xs font-semibold text-zinc-200 transition inline-flex items-center gap-1">
                   <i data-lucide="switch-camera" class="w-3.5 h-3.5"></i>
                   <span>Flip</span>
                 </button>
-                <button id="closeCameraBtn" type="button" class="toon-btn px-3 py-1.5 rounded-xl bg-toonCoral text-xs font-extrabold text-white">
+                <button id="closeCameraBtn" type="button" class="px-3 py-1.5 rounded-lg bg-cardbg hover:bg-pdfred-hover border border-borderline text-xs font-semibold text-zinc-200 transition">
                   Close Camera
                 </button>
               </div>
             </div>
 
-            <div class="relative w-full h-[360px] bg-black rounded-xl border-2 border-toonSunny overflow-hidden flex items-center justify-center">
+            <div class="relative w-full h-[360px] bg-black rounded-xl border border-borderline overflow-hidden flex items-center justify-center">
               <video id="cameraVideoEl" autoplay playsinline muted class="w-full h-full object-contain"></video>
             </div>
 
             <div class="flex justify-center pt-1">
-              <button id="snapPhotoBtn" type="button" class="toon-btn px-6 py-3 rounded-2xl bg-toonCoral text-white text-sm font-extrabold inline-flex items-center gap-2">
+              <button id="snapPhotoBtn" type="button" class="px-6 py-3 rounded-xl bg-pdfred hover:bg-pdfred-hover text-textmain text-sm font-semibold transition inline-flex items-center gap-2">
                 <i data-lucide="aperture" class="w-4 h-4"></i>
                 <span>Capture Photo &amp; Free Crop</span>
               </button>
@@ -233,49 +261,49 @@
           </div>
 
           <!-- Scan Filter Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-3 bg-toonSunny/55 border-[2.5px] border-toonInk shadow-[3px_3px_0_#18181B] rounded-2xl p-3.5">
-            <div class="flex items-center gap-2 text-xs font-black text-toonInk">
-              <i data-lucide="wand-2" class="w-4 h-4 text-toonCoral"></i>
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-bgmain border border-borderline rounded-xl p-3.5">
+            <div class="flex items-center gap-2 text-xs font-semibold text-zinc-300">
+              <i data-lucide="wand-2" class="w-4 h-4 text-pdfred"></i>
               <span>Document Mode:</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" data-scan-filter="magic" class="scan-filter-btn toon-btn px-3 py-1.5 rounded-xl bg-toonCoral text-white text-xs font-extrabold">
+              <button type="button" data-scan-filter="magic" class="scan-filter-btn px-3 py-1.5 rounded-lg bg-pdfred text-textmain text-xs font-semibold transition">
                 Document (B&amp;W Crisp)
               </button>
-              <button type="button" data-scan-filter="contrast" class="scan-filter-btn toon-btn px-3 py-1.5 rounded-xl bg-white text-toonInk text-xs font-extrabold">
+              <button type="button" data-scan-filter="contrast" class="scan-filter-btn px-3 py-1.5 rounded-lg bg-cardbg border border-borderline text-zinc-300 hover:border-pdfred text-xs font-semibold transition">
                 Auto Enhance
               </button>
-              <button type="button" data-scan-filter="none" class="scan-filter-btn toon-btn px-3 py-1.5 rounded-xl bg-white text-toonInk text-xs font-extrabold">
+              <button type="button" data-scan-filter="none" class="scan-filter-btn px-3 py-1.5 rounded-lg bg-cardbg border border-borderline text-zinc-300 hover:border-pdfred text-xs font-semibold transition">
                 Original
               </button>
             </div>
           </div>
 
           <!-- Advanced Free-Edit 4-Corner + Edge + Pan Crop Editor -->
-          <div id="cropEditorBox" class="hidden bg-toonInk text-white rounded-2xl border-[3px] border-toonInk shadow-[4px_4px_0_#118AB2] p-4 space-y-3">
+          <div id="cropEditorBox" class="hidden bg-bgmain text-textmain rounded-xl border border-borderline p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p class="text-xs font-black uppercase tracking-wider text-toonSunny">Free Edit Crop (4 Independent Corners + Edges + Pan)</p>
-                <p id="cropEditorTitle" class="text-xs text-zinc-300">Drag any coral corner to angle/shape freely, drag white edges to trim sides, or drag inside to move</p>
+                <p class="font-mono text-xs uppercase tracking-wider text-pdfred">Free Edit Crop (4 Independent Corners + Edges + Pan)</p>
+                <p id="cropEditorTitle" class="text-xs text-zinc-400">Drag any red corner to angle/shape freely, drag edges to trim sides, or drag inside to move</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="squareCropBtn" type="button" class="toon-btn px-2.5 py-1.5 rounded-xl bg-toonSunny text-xs font-extrabold text-toonInk">
+                <button id="squareCropBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-cardbg hover:bg-zinc-800 border border-borderline text-xs font-semibold text-zinc-200 transition">
                   Box Crop
                 </button>
-                <button id="resetCropQuadBtn" type="button" class="toon-btn px-2.5 py-1.5 rounded-xl bg-white text-xs font-extrabold text-toonInk">
+                <button id="resetCropQuadBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-cardbg hover:bg-zinc-800 border border-borderline text-xs font-semibold text-zinc-200 transition">
                   Full Image
                 </button>
-                <button id="closeCropEditorBtn" type="button" class="toon-btn px-3.5 py-1.5 rounded-xl bg-toonCoral text-xs font-extrabold text-white">
+                <button id="closeCropEditorBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-pdfred hover:bg-pdfred-hover text-xs font-semibold text-textmain transition">
                   Done Crop
                 </button>
-                <button id="cropAndNextCameraBtn" type="button" class="toon-btn px-3.5 py-1.5 rounded-xl bg-toonMint text-xs font-extrabold text-toonInk inline-flex items-center gap-1">
-                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                <button id="cropAndNextCameraBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-borderline text-xs font-semibold text-textmain transition inline-flex items-center gap-1">
+                  <i data-lucide="camera" class="w-3.5 h-3.5 text-pdfred"></i>
                   <span>Done &amp; Next Photo</span>
                 </button>
               </div>
             </div>
 
-            <div id="cropStage" class="relative w-full h-[420px] bg-black rounded-xl border-2 border-toonSunny overflow-hidden select-none touch-none flex items-center justify-center">
+            <div id="cropStage" class="relative w-full h-[420px] bg-black rounded-xl border border-borderline overflow-hidden select-none touch-none flex items-center justify-center">
               <img id="cropStageImg" alt="Free crop preview" class="max-h-full max-w-full object-contain pointer-events-none" />
               <svg id="cropSvgOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
               <div id="cropHandlesLayer" class="absolute inset-0"></div>
@@ -283,12 +311,12 @@
           </div>
 
           <!-- Scan Drop / Empty State -->
-          <div id="scanDropEmpty" class="border-[3px] border-dashed border-toonInk rounded-2xl p-8 text-center bg-toonSunny/35">
-            <div class="w-12 h-12 rounded-2xl bg-toonCoral text-white border-2 border-toonInk shadow-[3px_3px_0_#18181B] flex items-center justify-center mx-auto mb-3">
-              <i data-lucide="camera" class="w-6 h-6"></i>
+          <div id="scanDropEmpty" class="border border-dashed border-borderline hover:border-pdfred rounded-xl p-8 text-center transition bg-bgmain/70">
+            <div class="w-11 h-11 rounded-xl bg-cardbg border border-borderline text-pdfred flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="camera" class="w-5 h-5"></i>
             </div>
-            <p class="text-sm font-black text-toonInk">Take photos with your camera or select images</p>
-            <p class="text-xs font-semibold text-zinc-700 mt-1">Click <strong>Use Camera</strong> to snap a page, drag corners/edges freely to crop out outer space, add it, and repeat</p>
+            <p class="text-sm font-semibold text-textmain">Take photos with your camera or select images</p>
+            <p class="text-xs text-zinc-400 mt-1">Click <strong>Use Camera</strong> to snap a page, drag corners/edges freely to crop out outer space, add it, and repeat</p>
           </div>
 
           <!-- Scanned Pages Grid -->
@@ -298,17 +326,18 @@
       </div>
 
       <!-- Right: PDF Layout & Export (4 cols) -->
-      <div class="lg:col-span-4 toon-box rounded-3xl bg-toonSunny/35 p-6 space-y-5">
-        <h2 class="font-black text-toonInk text-base inline-block px-2.5 py-1 rounded-xl bg-toonSunny border-2 border-toonInk shadow-[2px_2px_0_#18181B]">
-          PDF Page Setup
-        </h2>
+      <div class="lg:col-span-4 bg-cardbg rounded-2xl border border-borderline p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-borderline pb-3">
+          <h2 class="font-semibold text-textmain text-base">PDF Page Setup</h2>
+          <span class="font-mono text-[11px] text-zinc-500">EXPORT</span>
+        </div>
 
         <!-- Page Size -->
         <div>
-          <label for="pageSizeSelect" class="block text-xs font-black uppercase tracking-wider text-toonInk mb-1.5">
+          <label for="pageSizeSelect" class="block font-mono text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
             Page Size
           </label>
-          <select id="pageSizeSelect" class="toon-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold text-toonInk">
+          <select id="pageSizeSelect" class="w-full px-3.5 py-2.5 rounded-lg border border-borderline bg-bgmain text-sm font-medium text-textmain focus:outline-none focus:border-pdfred">
             <option value="FIT" selected>Full-Bleed / Fit Scan (No Border)</option>
             <option value="A4">A4 (210 × 297 mm)</option>
             <option value="LETTER">US Letter (8.5 × 11 in)</option>
@@ -318,14 +347,14 @@
 
         <!-- Orientation -->
         <div id="orientationBox">
-          <label class="block text-xs font-black uppercase tracking-wider text-toonInk mb-1.5">
+          <label class="block font-mono text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
             Orientation
           </label>
           <div class="grid grid-cols-2 gap-2.5">
-            <button id="orientPortraitBtn" type="button" class="toon-btn py-2.5 px-3 rounded-xl bg-toonCoral text-white text-xs font-extrabold">
+            <button id="orientPortraitBtn" type="button" class="py-2.5 px-3 rounded-lg border border-pdfred bg-pdfred text-textmain text-xs font-semibold transition">
               Portrait
             </button>
-            <button id="orientLandscapeBtn" type="button" class="toon-btn py-2.5 px-3 rounded-xl bg-white text-toonInk text-xs font-extrabold">
+            <button id="orientLandscapeBtn" type="button" class="py-2.5 px-3 rounded-lg border border-borderline bg-bgmain hover:border-pdfred text-zinc-300 text-xs font-semibold transition">
               Landscape
             </button>
           </div>
@@ -333,10 +362,10 @@
 
         <!-- Margins -->
         <div>
-          <label for="marginSelect" class="block text-xs font-black uppercase tracking-wider text-toonInk mb-1.5">
+          <label for="marginSelect" class="block font-mono text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
             Page Border / Margin
           </label>
-          <select id="marginSelect" class="toon-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold text-toonInk">
+          <select id="marginSelect" class="w-full px-3.5 py-2.5 rounded-lg border border-borderline bg-bgmain text-sm font-medium text-textmain focus:outline-none focus:border-pdfred">
             <option value="0" selected>None (0 pt — No White Border)</option>
             <option value="24">Narrow (0.33 in)</option>
             <option value="54">Normal (0.75 in)</option>
@@ -346,35 +375,39 @@
 
         <!-- Text-mode Font Size -->
         <div id="textFontSizeBox">
-          <div class="flex items-center justify-between mb-1">
-            <label for="fontSizeInput" class="text-xs font-black uppercase tracking-wider text-toonInk">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="fontSizeInput" class="font-mono text-xs uppercase tracking-wider text-zinc-400">
               Font Size
             </label>
-            <span id="fontSizeVal" class="text-xs font-black px-2 py-0.5 rounded-md bg-white border border-toonInk text-toonInk">12 pt</span>
+            <span id="fontSizeVal" class="font-mono text-xs font-semibold text-textmain">12 pt</span>
           </div>
-          <input id="fontSizeInput" type="range" min="9" max="18" value="12" class="w-full accent-[#FF5A5F] cursor-pointer" />
+          <input id="fontSizeInput" type="range" min="9" max="18" value="12" class="w-full accent-[#E5252A] cursor-pointer" />
         </div>
 
         <!-- Page Numbers -->
-        <label id="pageNumbersRow" class="flex items-center gap-2.5 p-3 rounded-xl bg-white border-2 border-toonInk shadow-[2px_2px_0_#18181B] text-xs font-extrabold text-toonInk cursor-pointer">
-          <input id="pageNumbersCheck" type="checkbox" class="w-4 h-4 rounded accent-[#FF5A5F]" />
+        <label id="pageNumbersRow" class="flex items-center gap-2.5 p-3 rounded-lg bg-bgmain border border-borderline text-xs font-medium text-zinc-300 cursor-pointer">
+          <input id="pageNumbersCheck" type="checkbox" class="rounded accent-[#E5252A]" />
           <span>Include page numbers at bottom</span>
         </label>
 
-        <!-- Output Filename -->
-        <div class="pt-3 border-t-2 border-toonInk">
-          <label for="outputFilename" class="block text-xs font-black uppercase tracking-wider text-toonInk mb-1.5">
-            Output Filename
-          </label>
-          <div class="flex items-center">
-            <input id="outputFilename" type="text" value="assignment-scan" class="toon-input w-full px-3.5 py-2.5 rounded-l-xl text-sm font-bold" />
-            <span class="px-3 py-2.5 bg-toonMint border-[2.5px] border-l-0 border-toonInk shadow-[2px_2px_0_#18181B] rounded-r-xl text-sm font-black text-toonInk">.pdf</span>
+        <!-- Output Filename (Uiverse Input Box) -->
+        <div class="pt-3 border-t border-borderline">
+          <!--
+            From Uiverse.io by saidbl1 - https://uiverse.io/saidbl1/green-bat-78
+            MIT License, Copyright (c) saidbl1, saidbl1 (Said Belowahed), saidbl1 (Said Belowahed)
+          -->
+          <div class="flex items-stretch">
+            <div class="freepdf-input-box is-grouped flex-1">
+              <input id="outputFilename" required="" type="text" value="assignment-scan" />
+              <span>File Name :</span>
+            </div>
+            <span class="px-3.5 flex items-center bg-bgmain border border-borderline rounded-r-[5px] font-mono text-xs text-zinc-400">.pdf</span>
           </div>
         </div>
 
         <!-- Generate PDF -->
-        <button id="createPdfBtn" type="button" class="toon-btn w-full py-3.5 rounded-2xl bg-toonCoral text-white font-extrabold text-base flex items-center justify-center gap-2">
-          <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+        <button id="createPdfBtn" type="button" class="w-full py-3.5 rounded-xl bg-pdfred hover:bg-pdfred-hover text-textmain font-semibold text-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="file-plus-2" class="w-4 h-4"></i>
           <span>Create &amp; Download PDF</span>
         </button>
       </div>
