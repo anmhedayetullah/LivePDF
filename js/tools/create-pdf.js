@@ -82,6 +82,14 @@ const FIXED_TITLE_FONT_SIZE = 20;
 // Saved selection range inside contenteditable body editor
 let savedBodyRange = null;
 
+function ensureDefaultA4PageSize() {
+  if (!pageSizeSelect) return;
+  const hasA4 = Array.from(pageSizeSelect.options || []).some((opt) => opt.value === 'A4');
+  if (hasA4 && (!pageSizeSelect.value || pageSizeSelect.value === 'FIT')) {
+    pageSizeSelect.value = 'A4';
+  }
+}
+
 function clampFontSize(val) {
   const num = Number(val);
   if (!Number.isFinite(num)) return 12;
@@ -533,7 +541,7 @@ function setMode(mode) {
     textModePanel.classList.remove('hidden');
     scanModePanel.classList.add('hidden');
     textFontSizeBox.classList.remove('hidden');
-    if (pageSizeSelect.value === 'FIT') pageSizeSelect.value = 'A4';
+    ensureDefaultA4PageSize();
     if (marginSelect.value === '0') marginSelect.value = '54';
   } else {
     modeScanBtn.className = 'px-3.5 sm:px-4 py-2 rounded-full bg-pdfred text-textmain text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 sm:gap-2';
@@ -541,9 +549,8 @@ function setMode(mode) {
     scanModePanel.classList.remove('hidden');
     textModePanel.classList.add('hidden');
     textFontSizeBox.classList.add('hidden');
-    pageSizeSelect.value = 'FIT';
-    marginSelect.value = '0';
-    pageNumbersCheck.checked = false;
+    // Keep A4 default selected in Scan mode as well
+    ensureDefaultA4PageSize();
     if (editingScanId) {
       requestAnimationFrame(() => renderCropOverlay());
     }
@@ -1434,7 +1441,6 @@ function parseBodyBlocksFromCharItems(charItems) {
       continue;
     }
 
-    // Keep each entered line as its own distinct line block in PDF
     blocks.push({ type: 'p', items });
   }
 
@@ -1465,7 +1471,7 @@ createPdfBtn.addEventListener('click', async () => {
   if (isBusy) return;
 
   const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
-  const pageMode = pageSizeSelect.value;
+  const pageMode = pageSizeSelect.value || 'A4';
   const margin = Number(marginSelect.value) || 0;
 
   if (activeMode === 'scan') {
@@ -1546,7 +1552,7 @@ createPdfBtn.addEventListener('click', async () => {
       const rawName = (outputFilenameInput.value || '').trim() || 'assignment-scan';
       const cleanName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
       downloadBlob(pdfBytes, cleanName);
-      showAlert(`Created "${cleanName}" with ${scanPages.length} free-cropped page(s) and zero border.`, 'success');
+      showAlert(`Created "${cleanName}" with ${scanPages.length} page(s) in ${pageMode} format.`, 'success');
     } catch (err) {
       console.error(err);
       showAlert('Failed to generate scanned PDF. Please try again.');
@@ -1761,9 +1767,7 @@ createPdfBtn.addEventListener('click', async () => {
   }
 });
 
-if (activeMode === 'text' && pageSizeSelect) {
-  pageSizeSelect.value = 'A4';
-}
+ensureDefaultA4PageSize();
 if (fontSizeVal) {
   fontSizeVal.textContent = `${getBaseFontSize()} pt`;
 }
